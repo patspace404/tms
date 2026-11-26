@@ -75,3 +75,28 @@ describe("runStats", () => {
     expect(runStats(null).isFullyDecided).toBe(false);
   });
 });
+
+describe("the invalid rule, on real prod numbers", () => {
+  // PTTEP "WPB Role - Automated (working)" on 2026-11-26, the run that showed
+  // this up: ten cases had been marked invalid and were still dragging the
+  // figure down everywhere except the run's own page.
+  const PTTEP = { PASSED: 298, FAILED: 11, BLOCKED: 42, INVALID: 10 };
+
+  it("reports 85%, not the 83% that counting invalid gave", () => {
+    const s = runStats(make(PTTEP));
+
+    expect(s.total).toBe(361);
+    expect(s.judged).toBe(351);
+    expect(s.passRate).toBe(85);
+    // What every dashboard was doing before: passed over everything decided.
+    expect(Math.round((s.passed / s.decided) * 100)).toBe(83);
+  });
+
+  it("still shows all 361 cases as accounted for", () => {
+    // Invalid leaves the pass rate but not the run: the completion figure and
+    // the bar on the runs board must still add up to the whole run.
+    const s = runStats(make(PTTEP));
+    expect(s.completionPercent).toBe(100);
+    expect(s.passed + s.failed + s.blocked + s.skipped + s.invalid).toBe(s.total);
+  });
+});

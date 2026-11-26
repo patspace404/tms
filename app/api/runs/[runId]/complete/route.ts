@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { runStats } from "@/lib/run-stats";
 import { requireRunAccess } from "@/lib/project-route-auth";
 
 export async function POST(
@@ -54,7 +55,10 @@ export async function POST(
       else if (res.status === "BLOCKED") blocked++;
     });
 
-    const passRate = total > 0 ? Math.round((passed / total) * 100) : 0;
+    // The figure that goes out to Teams and to everyone's notifications, so
+    // it has to mean the same thing as the one on the run's own page: passed
+    // over the cases that judged the build, invalid ones left out.
+    const passRate = runStats(run.results).passRate;
 
     // 3. Send In-App Notifications to run author & assignees (excluding actor)
     if ( prisma.notification?.createMany ) {

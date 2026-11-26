@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { prisma } from "@/lib/prisma";
+import { runStats } from "@/lib/run-stats";
 import { TestRunsList } from "./TestRunsList";
 import { Activity, PlayCircle, CheckCircle2, AlertCircle } from "lucide-react";
 
@@ -39,21 +40,19 @@ export default async function RunsPage({
   let totalPassed = 0;
   let totalFailed = 0;
 
-  runs.forEach((run) => {
-    totalTests += run.results.length;
-    totalCompleted += run.results.filter(
-      (r: any) => r.status !== "UNTESTED" && r.status !== "IN_PROGRESS",
-    ).length;
-    totalPassed += run.results.filter((r: any) => r.status === "PASSED").length;
-    totalFailed += run.results.filter((r: any) => r.status === "FAILED").length;
-  });
+  // Every run's results pooled, then counted once. The pass and fail rates
+  // used to divide by the total including cases nobody had opened yet, so a
+  // project that had barely started reported a terrible pass rate.
+  const pooled = runStats(runs.flatMap((run: any) => run.results ?? []));
+  totalTests = pooled.total;
+  totalCompleted = pooled.decided;
+  totalPassed = pooled.passed;
+  totalFailed = pooled.failed;
 
-  const completionRate =
-    totalTests > 0 ? ((totalCompleted / totalTests) * 100).toFixed(1) : "0.0";
-  const passRate =
-    totalTests > 0 ? ((totalPassed / totalTests) * 100).toFixed(1) : "0.0";
+  const completionRate = pooled.completionPercent.toFixed(1);
+  const passRate = pooled.passRate.toFixed(1);
   const failRate =
-    totalTests > 0 ? ((totalFailed / totalTests) * 100).toFixed(1) : "0.0";
+    pooled.judged > 0 ? ((totalFailed / pooled.judged) * 100).toFixed(1) : "0.0";
 
   const serializedRuns = runs.map((run) => ({
     ...run,

@@ -227,8 +227,12 @@ export default async function GlobalDashboardPage({
         },
       },
     }),
+    // INVALID is excluded alongside IN_PROGRESS: everything downstream of this
+    // query is a statement about the build — pass rate, per-project health, the
+    // heatmap, the riskiest cases — and a case marked invalid says the test was
+    // written wrong, so counting it as a non-pass would blame the build for it.
     prisma.testRunResult.findMany({
-      where: { updatedAt: { gte: currentStart, lte: now }, status: { not: "IN_PROGRESS" }, ...resultProjectWhere },
+      where: { updatedAt: { gte: currentStart, lte: now }, status: { notIn: ["IN_PROGRESS", "INVALID"] }, ...resultProjectWhere },
       select: {
         status: true,
         updatedAt: true,
@@ -237,7 +241,7 @@ export default async function GlobalDashboardPage({
       },
     }),
     prisma.testRunResult.findMany({
-      where: { updatedAt: { gte: previousStart, lt: currentStart }, status: { not: "IN_PROGRESS" }, ...resultProjectWhere },
+      where: { updatedAt: { gte: previousStart, lt: currentStart }, status: { notIn: ["IN_PROGRESS", "INVALID"] }, ...resultProjectWhere },
       select: { status: true },
     }),
     prisma.testRun.findMany({

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { runStats } from "@/lib/run-stats";
 import {
   ChevronRight,
   BadgeCheck,
@@ -213,11 +214,7 @@ export default async function TestPlanDetailPage({
               {plan.testRuns.length > 0 ? (
                 <div>
                   {plan.testRuns.map((r) => {
-                    const total = r._count.results || 1; // avoid div by 0
-                    const passed = r.results.filter(
-                      (res: any) => res.status === "PASSED",
-                    ).length;
-                    const passPercent = Math.round((passed / total) * 100);
+                    const passPercent = runStats(r.results).passRate;
 
                     const C = 94.2;
                     const ringOffset = C * (1 - passPercent / 100);

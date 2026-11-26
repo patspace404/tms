@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
+import { runStats } from "@/lib/run-stats";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Button } from "@/components/ui/Button";
 import {
@@ -130,13 +131,11 @@ export default function MilestonesPage() {
   const getMilestoneMetrics = (milestone: any) => {
     const runs = Array.isArray(milestone.testRuns) ? milestone.testRuns : [];
     const results = runs.flatMap((run: any) => Array.isArray(run.results) ? run.results : []);
-    const total = results.length;
-    const completed = results.filter((result: any) => result.status !== "IN_PROGRESS").length;
-    const passed = results.filter((result: any) => result.status === "PASSED").length;
+    const stats = runStats(results);
     return {
       runCount: runs.length,
-      completion: total ? Math.round((completed / total) * 100) : 0,
-      passRate: completed ? Math.round((passed / completed) * 100) : 0,
+      completion: stats.completionPercent,
+      passRate: stats.passRate,
     };
   };
 

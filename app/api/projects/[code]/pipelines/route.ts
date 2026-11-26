@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { runStats } from "@/lib/run-stats";
 import { requireProjectAccess } from "@/lib/project-route-auth";
 
 export const dynamic = "force-dynamic";
@@ -49,10 +50,7 @@ export async function GET(
       const lastRun = scheduledRuns.find(
         (run) => run.title === `Scheduled Run: ${pipeline.title}`,
       );
-      const totalResults = lastRun?.results.length ?? 0;
-      const passedResults =
-        lastRun?.results.filter((result) => result.status === "PASSED")
-          .length ?? 0;
+      const lastRunStats = runStats(lastRun?.results ?? []);
 
       return {
         ...pipeline,
@@ -62,10 +60,7 @@ export async function GET(
               status: lastRun.status,
               createdAt: lastRun.createdAt,
               updatedAt: lastRun.updatedAt,
-              passRate:
-                totalResults > 0
-                  ? Math.round((passedResults / totalResults) * 100)
-                  : null,
+              passRate: lastRunStats.total > 0 ? lastRunStats.passRate : null,
             }
           : null,
       };

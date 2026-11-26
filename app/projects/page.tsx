@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { runStats } from "@/lib/run-stats";
 import {
   Search,
   Filter,
@@ -70,13 +71,12 @@ export default async function ProjectsPage({
           }
         });
 
+        // Divided by every result, so an untested or invalid case counted
+        // against the project exactly as a failure did. runStats is the one
+        // definition: passed over the cases that actually judged the build.
         let passRate: number | null = null;
         if (latestRun && latestRun.results.length > 0) {
-          const total = latestRun.results.length;
-          const passed = latestRun.results.filter(
-            (r) => r.status === "PASSED",
-          ).length;
-          passRate = (passed / total) * 100;
+          passRate = runStats(latestRun.results).passRate;
         }
 
         // Automation calc

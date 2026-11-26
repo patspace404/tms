@@ -279,10 +279,14 @@ export function TestRunsList({ initialRuns, code }: TestRunsListProps) {
             </div>
           ) : (
             pageRuns.map((run) => {
-              const { passed, failed, blocked, skipped, completionPercent, passRate, isFullyDecided } =
+              const { passed, failed, blocked, skipped, invalid, completionPercent, passRate, isFullyDecided } =
                 runStats(run.results);
               const total = run.results?.length ?? 0;
-              const decided = Math.max(passed + failed + blocked + skipped, 1);
+              // The bar shows how the decided cases split, so invalid belongs
+              // in the denominator here — leaving it out made the bar stop
+              // short of its own track. The rate beside it is a different
+              // question and excludes invalid; see lib/run-stats.ts.
+              const decided = Math.max(passed + failed + blocked + skipped + invalid, 1);
               const readyToClose = isFullyDecided && run.status === "ACTIVE";
               const a = authorMeta(run.author);
 
@@ -339,12 +343,13 @@ export function TestRunsList({ initialRuns, code }: TestRunsListProps) {
                       <span className="runs-progress relative z-10 pointer-events-none flex items-center gap-[9px]">
                         <span
                           className="flex-1 flex h-[4px] rounded-[2px] overflow-hidden bg-[color:var(--border-color)]"
-                          title={`${passed} passed · ${failed} failed · ${blocked} blocked${skipped ? ` · ${skipped} skipped` : ""}`}
+                          title={`${passed} passed · ${failed} failed · ${blocked} blocked${skipped ? ` · ${skipped} skipped` : ""}${invalid ? ` · ${invalid} invalid` : ""}`}
                         >
                           <i style={{ width: `${(passed / decided) * 100}%`, background: COLOR_PASS }} />
                           <i style={{ width: `${(failed / decided) * 100}%`, background: COLOR_FAIL }} />
                           <i style={{ width: `${(blocked / decided) * 100}%`, background: COLOR_WARN }} />
                           <i style={{ width: `${(skipped / decided) * 100}%`, background: "var(--border-strong)" }} />
+                          <i style={{ width: `${(invalid / decided) * 100}%`, background: "var(--invalid)" }} />
                         </span>
                         <span className="text-[12px] text-text-faint tabular-nums min-w-[32px] text-right">
                           {completionPercent}%

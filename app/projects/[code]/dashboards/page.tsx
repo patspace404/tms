@@ -73,6 +73,8 @@ type RecentRun = {
     untested: number;
     /** Everything with a verdict, skipped and invalid included. */
     decided: number;
+    /** `decided` minus `invalid` — the cases that actually judged the build. */
+    judged: number;
   };
 };
 
@@ -356,6 +358,10 @@ export default async function ProjectDashboardPage({
       const dayStats = dayMap.get(dateStr)!;
       dayStats.runs++;
       run.results.forEach((res) => {
+        // A case marked invalid says the test was written wrong. It is not a
+        // worse day for the build, so it is left out of the day's rate rather
+        // than counted as a non-pass.
+        if (res.status === "INVALID") return;
         dayStats.total++;
         if (res.status === "PASSED") dayStats.passed++;
       });
@@ -460,7 +466,9 @@ export default async function ProjectDashboardPage({
       if (typeof r.timeSpent === "number" && r.timeSpent > 0)
         execTimes.push(r.timeSpent);
       const tc = r.testCase;
-      if (tc) {
+      // Same rule as the heatmap: invalid results describe the test, not the
+      // software, so they stay out of every "x of y" below.
+      if (tc && r.status !== "INVALID") {
         const e = caseAgg.get(tc.id) || { id: tc.id, code: tc.project?.code || "", title: tc.title, suite: tc.suite?.title || "No Suite", passed: 0, failed: 0, total: 0 };
         e.total++;
         if (r.status === "PASSED") e.passed++;
@@ -587,9 +595,9 @@ export default async function ProjectDashboardPage({
     });
     const milestoneProgress: MilestoneProgress[] = milestoneRows.map((milestone) => {
       const results = milestone.testRuns.flatMap((run) => run.results);
-      const total = results.length;
-      const done = results.filter((result) => result.status !== "IN_PROGRESS").length;
-      const passed = results.filter((result) => result.status === "PASSED").length;
+      const ms = runStats(results);
+      const total = ms.total;
+      const done = ms.decided;
       const due = milestone.dueDate ? `· due ${milestone.dueDate.toLocaleDateString(undefined, { month: "short", day: "numeric" })}` : "· no due date";
       return {
         id: milestone.id,
@@ -597,7 +605,7 @@ export default async function ProjectDashboardPage({
         due,
         done,
         total,
-        pass: done ? Math.round((passed / done) * 100) : 0,
+        pass: ms.passRate,
         active: milestone.status !== "COMPLETED",
       };
     });
@@ -624,12 +632,8 @@ export default async function ProjectDashboardPage({
 
         let lastRunHealth = null;
         if (p.testRuns.length > 0) {
-          const run = p.testRuns[0];
-          const passed = run.results.filter(
-            (r) => r.status === "PASSED",
-          ).length;
-          const runTotal = run.results.length;
-          lastRunHealth = runTotal > 0 ? (passed / runTotal) * 100 : null;
+          const ls = runStats(p.testRuns[0].results);
+          lastRunHealth = ls.judged > 0 ? ls.passRate : null;
         }
 
         return {
@@ -646,10 +650,10 @@ export default async function ProjectDashboardPage({
         // Subtracting the known statuses used to sweep INVALID into
         // "untested"; runStats counts only IN_PROGRESS as awaiting a verdict.
         const s = runStats(run.results);
-        const { passed, failed, blocked, skipped, invalid, untested, decided } = s;
+        const { passed, failed, blocked, skipped, invalid, untested, decided, judged } = s;
 
         totalPassed += passed;
-        totalExecuted += decided;
+        totalExecuted += s.judged;
 
         return {
           id: run.id,
@@ -658,7 +662,7 @@ export default async function ProjectDashboardPage({
           createdAt: run.createdAt,
           project: run.project,
           environment: run.environment,
-          metrics: { total, passed, failed, blocked, skipped, invalid, untested, decided },
+          metrics: { total, passed, failed, blocked, skipped, invalid, untested, decided, judged },
         };
       }),
       schedules,
@@ -1196,7 +1200,7 @@ export default async function ProjectDashboardPage({
               <div>Run</div><div>Env</div><div>Result</div><div className="text-right">When</div>
             </div>
             {recentRuns.length > 0 ? recentRuns.slice(0, 4).map((run, i) => {
-              const pass = run.metrics.total ? Math.round((run.metrics.passed / run.metrics.total) * 100) : 0;
+              const pass = run.metrics.judged ? Math.round((run.metrics.passed / run.metrics.judged) * 100) : 0;
               const passColor = pass >= 90 ? "var(--success)" : pass >= 75 ? "var(--warning)" : "var(--danger)";
               return (
                 <div key={i} className="grid grid-cols-[1fr_80px_110px_70px] items-center gap-[10px] border-b border-border p-[11px_16px]">
