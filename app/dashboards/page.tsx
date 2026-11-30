@@ -276,7 +276,7 @@ export default async function GlobalDashboardPage({
   const auditProjectWhere = selectedProject ? { project: { code: selectedProject } } : {};
   const scheduleProjectWhere = selectedProject ? { project: { code: selectedProject } } : {};
 
-  const [projectData, currentResults, previousResults, untestedCount, allResultsCount, currentRuns, previousRuns, linkedIssues, auditLogs, schedulesData, myPending] = await Promise.all([
+  const [projectData, currentResults, previousResults, pendingCaseRows, currentRuns, previousRuns, linkedIssues, auditLogs, schedulesData, myPending] = await Promise.all([
     prisma.project.findMany({
       where: { isArchived: false, ...selectedProjectWhere },
       orderBy: { updatedAt: "desc" },
@@ -307,10 +307,21 @@ export default async function GlobalDashboardPage({
       where: { updatedAt: { gte: previousStart, lt: currentStart }, status: { notIn: ["IN_PROGRESS", "INVALID"] }, ...resultProjectWhere },
       select: { status: true },
     }),
-    // Awaiting a verdict is a state the suite is in right now, not something
-    // that happened inside the window, so it is counted over everything.
-    prisma.testRunResult.count({ where: { status: "IN_PROGRESS", ...resultProjectWhere } }),
-    prisma.testRunResult.count({ where: resultProjectWhere }),
+    // What is left to run, counted in test cases.
+    //
+    // The obvious query — count IN_PROGRESS results — counts rows, and a case
+    // that appears in twenty runs is twenty rows. STSD reported 6,149 "cases
+    // not yet run" against a suite of 2,234. `distinct` collapses that back to
+    // cases.
+    //
+    // Only runs that are still open count. A case left unrun in a run somebody
+    // aborted is not waiting for anyone; nobody is going back to it, and
+    // listing it as outstanding work means the number never comes down.
+    prisma.testRunResult.findMany({
+      where: { status: "IN_PROGRESS", testRun: { status: "ACTIVE", ...runProjectWhere } },
+      select: { caseId: true, testRun: { select: { projectId: true } } },
+      distinct: ["caseId"],
+    }),
     prisma.testRun.findMany({
       where: { createdAt: { gte: currentStart, lte: now }, ...runProjectWhere },
       select: { id: true, title: true, status: true, createdAt: true, project: { select: { code: true, name: true } }, results: { select: { status: true } } },
@@ -421,6 +432,14 @@ export default async function GlobalDashboardPage({
     .sort((a, b) => b.health - a.health || b.cases - a.cases)
     .map((project, index) => ({ ...project, rank: index + 1 }));
 
+  const pendingByProject = new Map<string, number>();
+  for (const row of pendingCaseRows) {
+    const id = row.testRun.projectId;
+    pendingByProject.set(id, (pendingByProject.get(id) ?? 0) + 1);
+  }
+  const pendingCases = pendingCaseRows.length;
+  const totalCasesInScope = projectData.reduce((sum, project) => sum + project.testCases.length, 0);
+
   /**
    * What each project looks like across the runs this page already holds.
    *
@@ -439,8 +458,9 @@ export default async function GlobalDashboardPage({
         failed: pooled.failed,
         blocked: pooled.blocked,
         invalid: pooled.invalid,
-        untested: pooled.untested,
-        total: pooled.total,
+        // Cases still to run, not result rows — see the query above.
+        untested: pendingByProject.get(project.id) ?? 0,
+        cases: project.testCases.length,
         lastRun: latest ? formatAge(latest.createdAt) : "never",
       };
     })
@@ -456,12 +476,16 @@ export default async function GlobalDashboardPage({
   const attention = projectRows
     .flatMap((row) => {
       const items: Array<{ tone: "bad" | "warn"; title: string; detail: string; href: string; cta: string }> = [];
-      if (row.total > 0 && row.untested / row.total >= 0.2) {
+      if (row.cases > 0 && row.untested / row.cases >= 0.2) {
+        // No coverage percentage here. A case can be decided in one run and
+        // still waiting in another, so "covered" and "not yet run" overlap;
+        // subtracting one from the other produced "22 of 22 cases not yet run,
+        // pass rate 63% covers the other 0%".
         items.push({
           tone: "bad",
-          title: `${row.name} · ${row.untested.toLocaleString()} cases not yet run`,
-          detail: `Pass rate ${row.passRate ?? 0}% covers only ${Math.round(((row.total - row.untested) / row.total) * 100)}% of the suite.` +
-            (row.failed || row.blocked ? ` ${row.failed} failed, ${row.blocked} blocked.` : ""),
+          title: `${row.name} · ${row.untested.toLocaleString()} of ${row.cases.toLocaleString()} cases still to run`,
+          detail: `They are waiting in runs that are still open.` +
+            (row.failed || row.blocked ? ` Of what has been judged, ${row.failed} failed and ${row.blocked} are blocked.` : ""),
           href: `/projects/${row.code}/repository`,
           cta: "Open repository",
         });
@@ -594,7 +618,6 @@ export default async function GlobalDashboardPage({
     icon: scheduleIcon(schedule.cron),
   }));
   const scopeLabel = selectedProject ? "selected project" : "all projects";
-  const totalsLabel = allResultsCount.toLocaleString();
 
   /**
    * The four figures, taken from the same results the table below is built
@@ -621,8 +644,8 @@ export default async function GlobalDashboardPage({
       note: pooled.invalid ? `${nf.format(pooled.invalid)} invalid` : "",
       noteColor: "var(--d-warn)" },
     { key: "untested", hue: "var(--d-accent)", label: "Not yet run", icon: Circle,
-      value: nf.format(untestedCount),
-      note: `of ${nf.format(allResultsCount)}`,
+      value: nf.format(pendingCases),
+      note: `of ${nf.format(totalCasesInScope)} cases`,
       noteColor: "var(--d-fg-3)" },
   ];
 

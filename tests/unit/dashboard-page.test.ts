@@ -120,9 +120,15 @@ function mockDashboardData() {
   ];
 
   // First testRunResult.findMany -> current results, second -> previous results.
-  prismaMock.testRunResult.findMany.mockResolvedValueOnce(currentResults).mockResolvedValueOnce([]);
-  // "Not yet run" is a count over everything, not a windowed findMany.
-  prismaMock.testRunResult.count.mockResolvedValueOnce(4).mockResolvedValueOnce(12);
+  // Three findMany calls in order: current window, previous window, then the
+  // distinct cases still waiting in runs that are still open.
+  prismaMock.testRunResult.findMany
+    .mockResolvedValueOnce(currentResults)
+    .mockResolvedValueOnce([])
+    .mockResolvedValueOnce([
+      { caseId: "case-1", testRun: { projectId: "project-1" } },
+      { caseId: "case-2", testRun: { projectId: "project-1" } },
+    ]);
 
   // First testRun.findMany -> current runs, second -> previous runs.
   prismaMock.testRun.findMany
@@ -175,7 +181,6 @@ function mockEmptyDashboardData() {
   getServerSessionMock.mockResolvedValue(null);
   prismaMock.project.findMany.mockResolvedValue([]);
   prismaMock.testRunResult.findMany.mockResolvedValue([]);
-  prismaMock.testRunResult.count.mockResolvedValue(0);
   prismaMock.testRun.findMany.mockResolvedValue([]);
   prismaMock.linkedIssue.findMany.mockResolvedValue([]);
   prismaMock.auditLog.findMany.mockResolvedValue([]);
@@ -206,10 +211,11 @@ describe("GlobalDashboardPage", () => {
     expect(html).toContain(">50%<"); // 1 of 2 current results passed
     expect(html).toContain("Failed");
     expect(html).toContain("Blocked");
-    // Awaiting a verdict is counted over everything, not over the window.
+    // Outstanding work is counted in cases, not in result rows: two distinct
+    // cases are still waiting, out of the three the fixture's project holds.
     expect(html).toContain("Not yet run");
-    expect(html).toContain(">4<");
-    expect(html).toContain("of 12");
+    expect(html).toContain(">2<");
+    expect(html).toContain("of 3 cases");
   });
 
   it("renders the ranked project list and quality grid visualizations", async () => {
