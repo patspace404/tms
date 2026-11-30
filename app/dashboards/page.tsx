@@ -41,7 +41,7 @@ export const dynamic = "force-dynamic";
  * larger and in the danger hue so the dips are findable without reading the
  * axis.
  */
-function TrendChart({ runs }: { runs: Array<{ title: string; rate: number; when: Date }> }) {
+function TrendChart({ runs }: { runs: Array<{ code: string; title: string; rate: number; when: Date }> }) {
   if (runs.length < 2) {
     return (
       <div className="px-[16px] py-[46px] text-center text-[13.5px]" style={{ color: "var(--d-fg-3)" }}>
@@ -82,7 +82,7 @@ function TrendChart({ runs }: { runs: Array<{ title: string; rate: number; when:
       {runs.map((r, i) => (
         <circle key={i} cx={x(i)} cy={y(r.rate)} r={r.rate < 80 ? 4.6 : 2.8}
                 fill={r.rate < 80 ? "var(--d-bad)" : "var(--d-accent)"}>
-          <title>{`${r.title} — ${r.rate}%`}</title>
+          <title>{`${r.code} · ${r.title} — ${r.rate}%`}</title>
         </circle>
       ))}
       {labelAt.map((i) => (
@@ -479,14 +479,32 @@ export default async function GlobalDashboardPage({
     })
     .slice(0, 3);
 
-  /** The project with the most history, drawn run by run. */
-  const trendProject = [...projectData].sort((a, b) => b.testRuns.length - a.testRuns.length)[0];
-  const trendRuns = trendProject
-    ? [...trendProject.testRuns].reverse().map((run) => {
+  /**
+   * Every run on the page, oldest first.
+   *
+   * This drew a single project for a while — whichever had the most runs —
+   * which answered a question nobody asked on a workspace dashboard. The page
+   * already has a project filter, so the chart obeys it like every other panel
+   * does: all projects until someone narrows it, then just that one.
+   *
+   * Capped at the most recent 40 so the line stays readable; each point keeps
+   * its project and run title for the tooltip.
+   */
+  const trendRuns = projectData
+    .flatMap((project) =>
+      project.testRuns.map((run) => {
         const st = runStats(run.results);
-        return { title: run.title, rate: st.judged > 0 ? st.passRate : null, when: run.createdAt };
-      }).filter((r): r is { title: string; rate: number; when: Date } => r.rate !== null)
-    : [];
+        return {
+          code: project.code,
+          title: run.title,
+          when: run.createdAt,
+          rate: st.judged > 0 ? st.passRate : null,
+        };
+      }),
+    )
+    .filter((r): r is { code: string; title: string; when: Date; rate: number } => r.rate !== null)
+    .sort((a, b) => a.when.getTime() - b.when.getTime())
+    .slice(-40);
 
   const dayKeys = Array.from({ length: timeframe }, (_, index) => dateKey(daysAgo(timeframe - 1 - index)));
   const heat: HeatRow[] = projects.map((project) => {
@@ -648,9 +666,11 @@ export default async function GlobalDashboardPage({
             <div className="flex items-center justify-between gap-[14px] px-[16px] py-[11px]"
                  style={{ borderBottom: "1px solid var(--d-line)" }}>
               <h2 className="text-[15px] font-semibold">
-                Pass rate per run{trendProject ? ` · ${trendProject.name}` : ""}
+                Pass rate per run · {selectedProject ? projectData[0]?.name || selectedProject : "all projects"}
               </h2>
-              <span className="text-[13px]" style={{ color: "var(--d-fg-3)" }}>{trendRuns.length} runs</span>
+              <span className="text-[13px]" style={{ color: "var(--d-fg-3)" }}>
+                {trendRuns.length} {trendRuns.length === 1 ? "run" : "runs"}
+              </span>
             </div>
             <div className="px-[14px] pb-[4px] pt-[12px]"><TrendChart runs={trendRuns} /></div>
           </section>
