@@ -54,3 +54,6 @@ public/monitor/*/index.html
 
 # Impeccable decision-page scratch (per-session, never shared)
 .impeccable/questions/
+
+# Local-only compose overrides (per-machine port clashes, etc.)
+docker-compose.override.yml

@@ -248,7 +248,9 @@ describe("GlobalDashboardPage", () => {
     const html = await renderDashboard();
 
     expect(html).toContain(">0<");
-    expect(html).toContain(">0%<");
+    // An empty workspace has judged nothing, so the pass rate is unknown
+    // rather than zero. Reporting 0% would read as "everything failed".
+    expect(html).toContain("nothing judged yet");
     expect(html).toContain("0 projects");
     expect(html).toContain("Nothing is waiting on anyone.");
     expect(html).toContain("No execution data in the last 30 days.");

@@ -364,14 +364,6 @@ export default async function GlobalDashboardPage({
   const previousPassRate = previousExecuted ? (previousPassed / previousExecuted) * 100 : 0;
   const automationRate = totalCases ? (totalAutomated / totalCases) * 100 : 0;
 
-  const kpiSparkSeed = (base: number) => [base * 0.82, base * 0.86, base * 0.9, base * 0.94, base * 0.98, base].map((v) => Math.max(0, Math.round(v)));
-  const orgKpis = [
-    { label: "Overall pass rate", value: formatPct(passRate), icon: CheckCircle2, delta: formatDelta(passRate - previousPassRate, "pts"), suffix: "vs prev", spark: sparkFn(kpiSparkSeed(passRate)), sparkColor: "var(--success)", deltaColor: passRate >= previousPassRate ? "var(--success)" : "var(--danger)", arrow: ArrowUp },
-    { label: "Total projects", value: nf.format(projectData.length), icon: Workflow, delta: formatDelta(projectData.filter((p) => p.createdAt >= currentStart).length), suffix: "new", spark: sparkFn(kpiSparkSeed(projectData.length)), sparkColor: "var(--primary)", deltaColor: "var(--text-muted)", arrow: ArrowUp },
-    { label: "Total runs", value: nf.format(totalRuns), icon: PlayCircle, delta: formatDelta(currentRuns.length - previousRuns.length), suffix: "vs prev", spark: sparkFn(kpiSparkSeed(totalRuns)), sparkColor: "var(--primary)", deltaColor: "var(--text-muted)", arrow: ArrowUp },
-    { label: "Org automation", value: formatPct(automationRate), icon: Bot, delta: nf.format(totalAutomated), suffix: "automated", spark: sparkFn(kpiSparkSeed(automationRate)), sparkColor: "var(--primary)", deltaColor: "var(--success)", arrow: ArrowUp },
-  ];
-
   const projectResultMap = new Map<string, { passed: number; total: number }>();
   const projectDailyMap = new Map<string, Map<string, { passed: number; total: number }>>();
   for (const result of currentResults) {
@@ -586,20 +578,34 @@ export default async function GlobalDashboardPage({
   const scopeLabel = selectedProject ? "selected project" : "all projects";
   const totalsLabel = allResultsCount.toLocaleString();
 
+  /**
+   * The four figures, taken from the same results the table below is built
+   * from.
+   *
+   * They used to be windowed while the table was not, so a workspace whose
+   * last run was months ago read "Pass rate 0%, Failed 0" over a table full of
+   * failures. Two numbers describing the same thing have to be counted the
+   * same way; the timeframe filter still governs the heatmap and activity
+   * further down, which really are about a period.
+   */
+  const pooled = runStats(projectData.flatMap((project) => project.testRuns.flatMap((run) => run.results)));
   const tiles = [
-    { key: "pass",     hue: "var(--d-ok)",     label: "Pass rate", value: formatPct(passRate),
-      delta: formatDelta(passRate - previousPassRate, "pts"), deltaColor: passRate >= previousPassRate ? "var(--d-ok)" : "var(--d-bad)",
-      icon: CheckCircle2 },
-    { key: "failed",   hue: "var(--d-bad)",    label: "Failed",
-      value: nf.format(currentResults.filter((r) => r.status === "FAILED").length),
-      delta: formatDelta(currentResults.filter((r) => r.status === "FAILED").length - previousResults.filter((r) => r.status === "FAILED").length),
-      deltaColor: "var(--d-bad)", icon: XCircle },
-    { key: "blocked",  hue: "var(--d-warn)",   label: "Blocked",
-      value: nf.format(currentResults.filter((r) => r.status === "BLOCKED").length),
-      delta: formatDelta(currentResults.filter((r) => r.status === "BLOCKED").length - previousResults.filter((r) => r.status === "BLOCKED").length),
-      deltaColor: "var(--d-warn)", icon: MinusCircle },
-    { key: "untested", hue: "var(--d-accent)", label: "Not yet run", value: nf.format(untestedCount),
-      delta: `of ${totalsLabel}`, deltaColor: "var(--d-fg-3)", icon: Circle },
+    { key: "pass", hue: "var(--d-ok)", label: "Pass rate", icon: CheckCircle2,
+      value: pooled.judged > 0 ? `${pooled.passRate}%` : "—",
+      note: pooled.judged > 0 ? `of ${nf.format(pooled.judged)} judged` : "nothing judged yet",
+      noteColor: "var(--d-fg-3)" },
+    { key: "failed", hue: "var(--d-bad)", label: "Failed", icon: XCircle,
+      value: nf.format(pooled.failed),
+      note: pooled.judged > 0 ? `${Math.round((pooled.failed / pooled.judged) * 100)}% of judged` : "",
+      noteColor: "var(--d-bad)" },
+    { key: "blocked", hue: "var(--d-warn)", label: "Blocked", icon: MinusCircle,
+      value: nf.format(pooled.blocked),
+      note: pooled.invalid ? `${nf.format(pooled.invalid)} invalid` : "",
+      noteColor: "var(--d-warn)" },
+    { key: "untested", hue: "var(--d-accent)", label: "Not yet run", icon: Circle,
+      value: nf.format(untestedCount),
+      note: `of ${nf.format(allResultsCount)}`,
+      noteColor: "var(--d-fg-3)" },
   ];
 
   return (
@@ -630,7 +636,7 @@ export default async function GlobalDashboardPage({
                 </div>
                 <div className="relative mt-[9px] flex items-baseline gap-[8px]">
                   <span className="text-[31px] font-semibold tracking-[-0.04em]">{t.value}</span>
-                  <span className="text-[13px] font-semibold" style={{ color: t.deltaColor }}>{t.delta}</span>
+                  {t.note ? <span className="text-[13px] font-semibold" style={{ color: t.noteColor }}>{t.note}</span> : null}
                 </div>
               </div>
             );
