@@ -197,8 +197,8 @@ describe("GlobalDashboardPage", () => {
 
     const html = await renderDashboard();
 
-    expect(html).toContain("Dashboard");
-    expect(html).toContain("1 projects");
+    expect(html).toContain("Quality overview");
+    expect(html).toContain("QA overview across 1 project");
     expect(html).toContain("last 30 days");
   });
 
@@ -223,15 +223,19 @@ describe("GlobalDashboardPage", () => {
 
     const html = await renderDashboard();
 
-    expect(html).toContain("Projects");
+    expect(html).toContain("Project health");
     // The page opens on what is wrong, and the table is ordered worst first.
     expect(html).toContain("Needs attention");
-    expect(html).toContain("worst first");
+    expect(html).toContain("lowest pass rate first");
     expect(html).toContain("Pass rate per run");
-    // A trend needs two completed runs to mean anything; this fixture has one,
+    // A trend needs two runs with judged results to mean anything; this fixture has one,
     // so the panel says so rather than drawing a line through a single point.
-    expect(html).toContain("Not enough completed runs");
+    expect(html).toContain("At least two runs with judged results");
     expect(html).toContain("Quality grid");
+    expect(html).toContain("Execution breakdown");
+    expect(html).toContain('max="2" value="2"');
+    expect(html).toContain("Automation coverage");
+    expect(html).toContain('max="3" value="2"');
   });
 
   it("renders project, schedule, activity, and risk data from mocked dashboard data", async () => {
@@ -242,7 +246,7 @@ describe("GlobalDashboardPage", () => {
     expect(html).toContain("Payments");
     expect(html).toContain("Upcoming schedules");
     expect(html).toContain("Nightly smoke");
-    expect(html).toContain("Org activity");
+    expect(html).toContain("Recent activity");
     expect(html).toContain("Alice");
     expect(html).toContain("Payment test"); // top failing case
     expect(html).toContain("Payment fails on retry"); // open defect
@@ -256,9 +260,9 @@ describe("GlobalDashboardPage", () => {
     expect(html).toContain(">0<");
     // An empty workspace has judged nothing, so the pass rate is unknown
     // rather than zero. Reporting 0% would read as "everything failed".
-    expect(html).toContain("nothing judged yet");
+    expect(html).toContain("No judged results yet");
     expect(html).toContain("0 projects");
-    expect(html).toContain("Nothing is waiting on anyone.");
+    expect(html).toContain("No project alerts in this view.");
     expect(html).toContain("No execution data in the last 30 days.");
     expect(html).toContain("No items to review.");
     expect(html).toContain("No assigned active work.");

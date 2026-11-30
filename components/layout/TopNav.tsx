@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
-import { ChevronDown, Search, User, LogOut, KeyRound, BookOpen } from "lucide-react";
+import { Search, User, LogOut, KeyRound, BookOpen } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/ui/CommandPalette";
 import NotificationDropdown from "@/components/layout/NotificationDropdown";
@@ -56,7 +56,7 @@ export function TopNav() {
 
   return (
     <header className="relative z-50 w-full shrink-0 bg-surface border-b border-border">
-      <div className="flex h-[52px] items-center gap-5 px-[18px]">
+      <div data-slot="top-nav" className="flex h-[52px] items-center gap-5 px-[18px]">
         {/* Left: Logo */}
         <Link href="/projects" className="group flex items-center gap-[9px]">
           {logoUrl ? (
@@ -73,13 +73,14 @@ export function TopNav() {
         </Link>
 
         {/* Center: Nav */}
-        <nav className="ml-[6px] flex items-center gap-[2px]">
+        <nav aria-label="Main navigation" className="ml-[6px] flex items-center gap-[2px]">
           {NAV_LINKS.map(({ name, href }) => {
             const isActive = pathname.startsWith(href);
             return (
               <Link
                 key={name}
                 href={href}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "rounded-[8px] px-[11px] py-1.5 text-[14px] transition-colors duration-150",
                   isActive
@@ -93,10 +94,10 @@ export function TopNav() {
           })}
         </nav>
 
-        <div className="flex-1"></div>
+        <div data-slot="top-nav-spacer" className="flex-1"></div>
 
         {/* Right: Search + Avatar */}
-        <div className="flex items-center gap-2">
+        <div data-slot="top-nav-actions" className="flex items-center gap-2">
           <button
             onClick={() => window.dispatchEvent(new Event("open-command-palette"))}
             className="flex h-[34px] min-w-[220px] items-center gap-[8px] rounded-[9px] border border-border bg-surface-hover px-[12px] pr-[10px] text-text-faint transition-colors hover:border-border-strong hover:text-text-muted"
@@ -115,13 +116,16 @@ export function TopNav() {
 
           <div className="relative flex items-center ml-1">
             <button
+              type="button"
+              aria-label="Account menu"
+              aria-expanded={dropdownOpen}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
                 e.nativeEvent.stopImmediatePropagation();
                 setDropdownOpen(!dropdownOpen);
               }}
-              className="flex items-center gap-1.5 rounded-full transition-all focus:outline-none"
+              className="flex items-center gap-1.5 rounded-full transition-all"
             >
               <div className="flex h-[30px] w-[30px] select-none items-center justify-center rounded-full bg-primary-light text-[12px] font-bold text-primary-text ring-2 ring-transparent transition-all hover:ring-border">
                 {getInitials(session?.user?.name || session?.user?.email)}

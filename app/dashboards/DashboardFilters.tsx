@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarDays, ChevronDown, Filter } from "lucide-react";
+import styles from "./dashboard.module.css";
 
 type DashboardFiltersProps = {
   projects: Array<{ code: string; name: string }>;
@@ -33,14 +34,13 @@ export function DashboardFilters({
   };
 
   return (
-    <div className="flex items-center gap-[8px]">
-      <label className="relative flex h-[34px] min-w-[160px] items-center gap-[7px] rounded-[9px] border border-border bg-surface px-[12px] text-[13px] font-medium shadow-sm transition-[border-color,box-shadow] hover:border-primary/35 focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/15">
-        <Filter size={17} className="shrink-0 text-text-faint" />
+    <div className={styles.filters}>
+      <label className={styles.filter}>
+        <Filter size={17} aria-hidden="true" />
         <span className="sr-only">Project filter</span>
         <select
           value={selectedProject}
           onChange={(event) => updateFilter("project", event.target.value)}
-          className="h-full min-w-0 flex-1 cursor-pointer appearance-none bg-transparent pr-[22px] text-[13px] font-medium text-text-main outline-none"
         >
           <option value="">All projects</option>
           {projects.map((project) => (
@@ -49,24 +49,23 @@ export function DashboardFilters({
             </option>
           ))}
         </select>
-        <ChevronDown size={18} className="pointer-events-none absolute right-[10px] text-text-faint" />
+        <ChevronDown size={16} aria-hidden="true" />
       </label>
 
-      <label className="relative flex h-[34px] min-w-[124px] items-center gap-[7px] rounded-[9px] border border-border bg-surface px-[12px] text-[13px] font-medium shadow-sm transition-[border-color,box-shadow] hover:border-primary/35 focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/15">
-        <CalendarDays size={17} className="shrink-0 text-text-faint" />
+      <label className={styles.filter}>
+        <CalendarDays size={17} aria-hidden="true" />
         <span className="sr-only">Date range</span>
         <select
           value={String(timeframe)}
           onChange={(event) => updateFilter("timeframe", event.target.value)}
-          className="h-full min-w-0 flex-1 cursor-pointer appearance-none bg-transparent pr-[22px] text-[13px] font-medium text-text-main outline-none"
         >
           {timeframes.map((days) => (
             <option key={days} value={days}>
-              {days} days
+              Last {days} days
             </option>
           ))}
         </select>
-        <ChevronDown size={18} className="pointer-events-none absolute right-[10px] text-text-faint" />
+        <ChevronDown size={16} aria-hidden="true" />
       </label>
     </div>
   );
