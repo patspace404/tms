@@ -51,3 +51,6 @@ next-env.d.ts
 /outputs/
 /playwright-report/
 public/monitor/*/index.html
+
+# Impeccable decision-page scratch (per-session, never shared)
+.impeccable/questions/

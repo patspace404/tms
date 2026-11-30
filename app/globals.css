@@ -541,3 +541,91 @@ button:disabled {
     white-space: nowrap;
   }
 }
+
+/* ============================================================
+   Dashboard surface
+   ------------------------------------------------------------
+   The workspace dashboard is the first screen rebuilt on the
+   approved direction, so its palette lives here scoped to
+   `.qm-dash` rather than in `:root`. Nothing else on the site
+   shifts while the other screens are still on the old language;
+   when they follow, this block moves up to `:root` unchanged.
+
+   Light is the dense reading of the direction — the same
+   structure at full contrast on paper. Dark is the one the
+   reference pinned: a deep navy ground with a violet accent and
+   a soft colour field behind each figure.
+   ============================================================ */
+.qm-dash{
+  --d-bg:#F2F4F7; --d-panel:#FFFFFF; --d-panel-2:#F7F9FB;
+  --d-line:#D3D9E0; --d-line-soft:#E4E8ED;
+  --d-fg:#0E1520; --d-fg-2:#4B5663; --d-fg-3:#79838F;
+  --d-accent:#0052FF; --d-accent-soft:#E7EFFF;
+  --d-ok:#0F7A43;   --d-ok-soft:#E2F3E9;
+  --d-warn:#9A5F06; --d-warn-soft:#FBEFDB;
+  --d-bad:#B82A20;  --d-bad-soft:#FCE9E7;
+  --d-row:42px; --d-radius:8px;
+  --d-shadow:0 1px 2px rgba(16,24,40,.06);
+  /* the colour wash behind a figure belongs to the dark reading only */
+  --d-glow:0;
+}
+.dark .qm-dash{
+  --d-bg:#070A14; --d-panel:#0F1424; --d-panel-2:#141A2D;
+  --d-line:#1E2640; --d-line-soft:#182038;
+  --d-fg:#EEF1F8; --d-fg-2:#A7B2CA; --d-fg-3:#6B7795;
+  --d-accent:#7C5CFF; --d-accent-soft:#1C1740;
+  --d-ok:#2FD08A;   --d-ok-soft:#0C2E22;
+  --d-warn:#FFB443; --d-warn-soft:#33240D;
+  --d-bad:#FF5F6D;  --d-bad-soft:#3A1220;
+  --d-row:48px; --d-radius:14px;
+  --d-shadow:0 1px 2px rgba(0,0,0,.5);
+  --d-glow:1;
+}
+.qm-dash{
+  background:var(--d-bg);
+  color:var(--d-fg);
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.005em;
+
+  /* The panels further down this page are still written against the app's own
+     semantic tokens. Re-pointing those tokens here, rather than rewriting every
+     class, means the whole page adopts the new palette at once and each panel
+     converts to the new markup on its own schedule without ever looking wrong
+     in between. */
+  --bg-background:var(--d-bg);
+  --bg-surface:var(--d-panel);
+  --bg-surface-hover:var(--d-panel-2);
+  --bg-sunken:var(--d-bg);
+  --bg-raised:var(--d-panel);
+  --border-color:var(--d-line);
+  --border-strong:var(--d-line);
+  --text-main:var(--d-fg);
+  --text-muted:var(--d-fg-2);
+  --text-faint:var(--d-fg-3);
+  --primary:var(--d-accent);
+  --primary-color:var(--d-accent);
+  --primary-text:var(--d-accent);
+  --primary-light:var(--d-accent-soft);
+  --primary-soft:var(--d-accent-soft);
+  --success:var(--d-ok);   --success-soft:var(--d-ok-soft);   --success-foreground:var(--d-ok);
+  --warning:var(--d-warn); --warning-soft:var(--d-warn-soft); --warning-foreground:var(--d-warn);
+  --danger:var(--d-bad);   --danger-soft:var(--d-bad-soft);   --danger-foreground:var(--d-bad);
+  --pass:var(--d-ok); --pass-soft:var(--d-ok-soft);
+  --warn:var(--d-warn); --warn-soft:var(--d-warn-soft);
+  --fail:var(--d-bad);
+}
+/* Browser surfaces the page did not draw still belong to it. */
+.qm-dash ::selection{background:color-mix(in srgb,var(--d-accent) 28%,transparent)}
+.qm-dash *::-webkit-scrollbar{width:10px;height:10px}
+.qm-dash *::-webkit-scrollbar-track{background:transparent}
+.qm-dash *::-webkit-scrollbar-thumb{background:var(--d-line);border:3px solid transparent;background-clip:content-box;border-radius:99px}
+.qm-dash *::-webkit-scrollbar-thumb:hover{background:var(--d-fg-3);background-clip:content-box}
+.qm-dash :focus-visible{outline:2px solid var(--d-accent);outline-offset:1px;border-radius:3px}
+
+.qm-panel{border:1px solid var(--d-line);border-radius:var(--d-radius);
+  background:var(--d-panel);box-shadow:var(--d-shadow);overflow:hidden}
+.qm-tile{position:relative;overflow:hidden;border:1px solid var(--d-line);
+  border-radius:var(--d-radius);background:var(--d-panel);box-shadow:var(--d-shadow)}
+.qm-tile::before{content:"";position:absolute;inset:-40% -30% auto auto;width:190px;height:190px;
+  border-radius:99px;background:radial-gradient(circle,var(--hue) 0%,transparent 68%);
+  opacity:calc(.26 * var(--d-glow));pointer-events:none}

@@ -33,6 +33,69 @@ const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Pass rate run by run, for the project with the most history.
+ *
+ * A run's rate only means something next to the runs around it: 84% is fine
+ * after 79% and alarming after 98%. The runs that fell below 80 are drawn
+ * larger and in the danger hue so the dips are findable without reading the
+ * axis.
+ */
+function TrendChart({ runs }: { runs: Array<{ title: string; rate: number; when: Date }> }) {
+  if (runs.length < 2) {
+    return (
+      <div className="px-[16px] py-[46px] text-center text-[13.5px]" style={{ color: "var(--d-fg-3)" }}>
+        Not enough completed runs to draw a trend yet.
+      </div>
+    );
+  }
+  const W = 820, H = 180, PL = 34, PR = 10, PT = 12, PB = 22;
+  const lo = Math.min(40, Math.floor(Math.min(...runs.map((r) => r.rate)) / 10) * 10);
+  const hi = 100;
+  const x = (i: number) => PL + ((W - PL - PR) * i) / (runs.length - 1);
+  const y = (v: number) => PT + ((H - PT - PB) * (hi - v)) / (hi - lo);
+  const pts = runs.map((r, i) => [x(i), y(r.rate)] as const);
+  const line = pts.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(" ");
+  const area = `M${pts[0][0].toFixed(1)},${H - PB} ` +
+    pts.map(([a, b]) => `L${a.toFixed(1)},${b.toFixed(1)}`).join(" ") +
+    ` L${pts[pts.length - 1][0].toFixed(1)},${H - PB} Z`;
+  const ticks = [lo, Math.round((lo + hi) / 2), hi];
+  const labelAt = [0, Math.floor(runs.length / 2), runs.length - 1];
+
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img"
+         aria-label={`Pass rate across ${runs.length} runs`}>
+      <defs>
+        <linearGradient id="qm-trend" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--d-accent)" stopOpacity=".42" />
+          <stop offset="100%" stopColor="var(--d-accent)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {ticks.map((v) => (
+        <g key={v}>
+          <line x1={PL} y1={y(v)} x2={W - PR} y2={y(v)} stroke="var(--d-line-soft)" strokeWidth="1" />
+          <text x={PL - 8} y={y(v) + 4} textAnchor="end" fontSize="11.5" fontWeight="500" fill="var(--d-fg-3)">{v}</text>
+        </g>
+      ))}
+      <path d={area} fill="url(#qm-trend)" />
+      <polyline points={line} fill="none" stroke="var(--d-accent)" strokeWidth="1.8" strokeLinejoin="round" />
+      {runs.map((r, i) => (
+        <circle key={i} cx={x(i)} cy={y(r.rate)} r={r.rate < 80 ? 4.6 : 2.8}
+                fill={r.rate < 80 ? "var(--d-bad)" : "var(--d-accent)"}>
+          <title>{`${r.title} — ${r.rate}%`}</title>
+        </circle>
+      ))}
+      {labelAt.map((i) => (
+        <text key={i} x={x(i)} y={H - 6} textAnchor="middle" fontSize="11.5" fontWeight="500" fill="var(--d-fg-3)">
+          {runs[i].when.toLocaleDateString(undefined, { day: "numeric", month: "short" })}
+        </text>
+      ))}
+    </svg>
+  );
+}
+
+
+
 type ProjectRow = {
   rank: number;
   code: string;
@@ -213,7 +276,7 @@ export default async function GlobalDashboardPage({
   const auditProjectWhere = selectedProject ? { project: { code: selectedProject } } : {};
   const scheduleProjectWhere = selectedProject ? { project: { code: selectedProject } } : {};
 
-  const [projectData, currentResults, previousResults, currentRuns, previousRuns, linkedIssues, auditLogs, schedulesData, myPending] = await Promise.all([
+  const [projectData, currentResults, previousResults, untestedCount, allResultsCount, currentRuns, previousRuns, linkedIssues, auditLogs, schedulesData, myPending] = await Promise.all([
     prisma.project.findMany({
       where: { isArchived: false, ...selectedProjectWhere },
       orderBy: { updatedAt: "desc" },
@@ -244,6 +307,10 @@ export default async function GlobalDashboardPage({
       where: { updatedAt: { gte: previousStart, lt: currentStart }, status: { notIn: ["IN_PROGRESS", "INVALID"] }, ...resultProjectWhere },
       select: { status: true },
     }),
+    // Awaiting a verdict is a state the suite is in right now, not something
+    // that happened inside the window, so it is counted over everything.
+    prisma.testRunResult.count({ where: { status: "IN_PROGRESS", ...resultProjectWhere } }),
+    prisma.testRunResult.count({ where: resultProjectWhere }),
     prisma.testRun.findMany({
       where: { createdAt: { gte: currentStart, lte: now }, ...runProjectWhere },
       select: { id: true, title: true, status: true, createdAt: true, project: { select: { code: true, name: true } }, results: { select: { status: true } } },
@@ -362,6 +429,73 @@ export default async function GlobalDashboardPage({
     .sort((a, b) => b.health - a.health || b.cases - a.cases)
     .map((project, index) => ({ ...project, rank: index + 1 }));
 
+  /**
+   * What each project looks like across the runs this page already holds.
+   *
+   * The table is ordered worst first: the reason to open a dashboard is the
+   * project that is not ready, and making someone sort for it every morning is
+   * the page failing at its one job.
+   */
+  const projectRows = projectData
+    .map((project) => {
+      const pooled = runStats(project.testRuns.flatMap((run) => run.results));
+      const latest = project.testRuns[0];
+      return {
+        code: project.code,
+        name: project.name,
+        passRate: pooled.judged > 0 ? pooled.passRate : null,
+        failed: pooled.failed,
+        blocked: pooled.blocked,
+        invalid: pooled.invalid,
+        untested: pooled.untested,
+        total: pooled.total,
+        lastRun: latest ? formatAge(latest.createdAt) : "never",
+      };
+    })
+    .sort((a, b) => (a.passRate ?? 101) - (b.passRate ?? 101));
+
+  /**
+   * The two or three things worth acting on, named and linked.
+   *
+   * Each one says what is wrong and where it is fixed, because the gap between
+   * "STSD is at 90%" and "someone has to go run 6,160 cases" is the whole
+   * distance between a number and a decision.
+   */
+  const attention = projectRows
+    .flatMap((row) => {
+      const items: Array<{ tone: "bad" | "warn"; title: string; detail: string; href: string; cta: string }> = [];
+      if (row.total > 0 && row.untested / row.total >= 0.2) {
+        items.push({
+          tone: "bad",
+          title: `${row.name} · ${row.untested.toLocaleString()} cases not yet run`,
+          detail: `Pass rate ${row.passRate ?? 0}% covers only ${Math.round(((row.total - row.untested) / row.total) * 100)}% of the suite.` +
+            (row.failed || row.blocked ? ` ${row.failed} failed, ${row.blocked} blocked.` : ""),
+          href: `/projects/${row.code}/repository`,
+          cta: "Open repository",
+        });
+      }
+      if (row.invalid > 0) {
+        items.push({
+          tone: "warn",
+          title: `${row.name} · ${row.invalid} test ${row.invalid === 1 ? "case" : "cases"} marked invalid`,
+          detail: "These cases do not match their acceptance criteria and need rewriting. They are left out of the pass rate.",
+          href: `/projects/${row.code}/repository`,
+          cta: "Review cases",
+        });
+      }
+      return items;
+    })
+    .slice(0, 3);
+
+  /** The project with the most history, drawn run by run. */
+  const trendProject = [...projectData].sort((a, b) => b.testRuns.length - a.testRuns.length)[0];
+  const trendRuns = trendProject
+    ? [...trendProject.testRuns].reverse().map((run) => {
+        const st = runStats(run.results);
+        return { title: run.title, rate: st.judged > 0 ? st.passRate : null, when: run.createdAt };
+      }).filter((r): r is { title: string; rate: number; when: Date } => r.rate !== null)
+    : [];
+
   const dayKeys = Array.from({ length: timeframe }, (_, index) => dateKey(daysAgo(timeframe - 1 - index)));
   const heat: HeatRow[] = projects.map((project) => {
     const daily = projectDailyMap.get(project.code);
@@ -450,78 +584,156 @@ export default async function GlobalDashboardPage({
     icon: scheduleIcon(schedule.cron),
   }));
   const scopeLabel = selectedProject ? "selected project" : "all projects";
+  const totalsLabel = allResultsCount.toLocaleString();
+
+  const tiles = [
+    { key: "pass",     hue: "var(--d-ok)",     label: "Pass rate", value: formatPct(passRate),
+      delta: formatDelta(passRate - previousPassRate, "pts"), deltaColor: passRate >= previousPassRate ? "var(--d-ok)" : "var(--d-bad)",
+      icon: CheckCircle2 },
+    { key: "failed",   hue: "var(--d-bad)",    label: "Failed",
+      value: nf.format(currentResults.filter((r) => r.status === "FAILED").length),
+      delta: formatDelta(currentResults.filter((r) => r.status === "FAILED").length - previousResults.filter((r) => r.status === "FAILED").length),
+      deltaColor: "var(--d-bad)", icon: XCircle },
+    { key: "blocked",  hue: "var(--d-warn)",   label: "Blocked",
+      value: nf.format(currentResults.filter((r) => r.status === "BLOCKED").length),
+      delta: formatDelta(currentResults.filter((r) => r.status === "BLOCKED").length - previousResults.filter((r) => r.status === "BLOCKED").length),
+      deltaColor: "var(--d-warn)", icon: MinusCircle },
+    { key: "untested", hue: "var(--d-accent)", label: "Not yet run", value: nf.format(untestedCount),
+      delta: `of ${totalsLabel}`, deltaColor: "var(--d-fg-3)", icon: Circle },
+  ];
 
   return (
-    <div className={`${inter.className} min-h-screen bg-background text-[14px] leading-[1.45] text-text-main antialiased`}>
-      <div className="mx-auto w-full max-w-[1320px] p-[20px]">
-        <div className="mb-[18px] flex items-end justify-between">
-          <div>
-            <div className="flex items-center gap-[9px]">
-              <span className="text-[21px] font-semibold tracking-[-0.015em]">QA Overview</span>
-              <span className="rounded-full bg-surface-hover px-[8px] py-[2px] text-[10.5px] font-bold uppercase tracking-[0.05em] text-text-muted">Portfolio</span>
-            </div>
-            <div className="mt-[3px] text-[13px] text-text-muted">Quality across {selectedProject ? projectData[0]?.name || selectedProject : `all ${projectData.length} projects`} · last {timeframe} days</div>
-          </div>
+    <div className={`${inter.className} qm-dash min-h-screen text-[14px] leading-[1.52] antialiased`}>
+      <div className="mx-auto w-full max-w-[1360px] px-[18px] pb-[60px] pt-[20px]">
+
+        <div className="mb-[16px] flex flex-wrap items-center gap-[12px]">
+          <h1 className="text-[24px] font-semibold tracking-[-0.028em]">Dashboard</h1>
+          <span className="text-[13.5px]" style={{ color: "var(--d-fg-3)" }}>
+            {selectedProject ? projectData[0]?.name || selectedProject : `${projectData.length} projects`} · last {timeframe} days
+          </span>
+          <div className="flex-1" />
           <DashboardFilters projects={allProjectsForFilter} selectedProject={selectedProject} timeframe={timeframe} />
         </div>
 
-        <div className="mb-[14px] grid grid-cols-4 gap-[14px]">
-          {orgKpis.map((k, i) => {
-            const Icon = k.icon;
-            const Arrow = k.arrow;
+        <div className="mb-[16px] grid grid-cols-2 gap-[14px] lg:grid-cols-4">
+          {tiles.map((t) => {
+            const Icon = t.icon;
             return (
-              <div key={i} className="rounded-[12px] border border-border bg-surface p-[15px_16px] shadow-sm">
-                <div className="flex items-center gap-[7px] text-[12.5px] font-medium text-text-muted">
-                  <Icon size={16} className="text-text-faint" />
-                  {k.label}
+              <div key={t.key} className="qm-tile px-[16px] pb-[12px] pt-[14px]" style={{ ["--hue" as any]: t.hue }}>
+                <div className="relative flex items-center gap-[9px]">
+                  <span className="grid h-[29px] w-[29px] shrink-0 place-items-center rounded-[8px]"
+                        style={{ color: t.hue, background: `color-mix(in srgb, ${t.hue} 16%, transparent)`,
+                                 border: `1px solid color-mix(in srgb, ${t.hue} 26%, transparent)` }}>
+                    <Icon size={15} />
+                  </span>
+                  <span className="text-[13.5px] font-medium" style={{ color: "var(--d-fg-2)" }}>{t.label}</span>
                 </div>
-                <div className="mt-[9px] flex items-end justify-between">
-                  <div className="text-[27px] font-semibold tabular-nums tracking-[-0.02em]">{k.value}</div>
-                  <svg width="78" height="26" viewBox="0 0 78 26" className="overflow-visible">
-                    <polyline points={k.spark} fill="none" stroke={k.sparkColor} strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />
-                  </svg>
-                </div>
-                <div className="mt-[6px] flex items-center gap-[4px] text-[12px] font-semibold" style={{ color: k.deltaColor }}>
-                  <Arrow size={15} />
-                  {k.delta}
-                  <span className="font-normal text-text-faint">{k.suffix}</span>
+                <div className="relative mt-[9px] flex items-baseline gap-[8px]">
+                  <span className="text-[31px] font-semibold tracking-[-0.04em]">{t.value}</span>
+                  <span className="text-[13px] font-semibold" style={{ color: t.deltaColor }}>{t.delta}</span>
                 </div>
               </div>
             );
           })}
         </div>
 
-        <div className="mb-[14px] overflow-hidden rounded-[12px] border border-border bg-surface shadow-sm">
-          <div className="flex items-center justify-between p-[14px_18px]">
-            <div className="text-[14.5px] font-semibold">Projects, ranked by health</div>
-            <span className="text-[12px] text-text-faint">click a project to open its overview</span>
+        <div className="mb-[16px] grid grid-cols-1 gap-[16px] xl:grid-cols-[minmax(0,1.9fr)_minmax(300px,1fr)]">
+          <section className="qm-panel">
+            <div className="flex items-center justify-between gap-[14px] px-[16px] py-[11px]"
+                 style={{ borderBottom: "1px solid var(--d-line)" }}>
+              <h2 className="text-[15px] font-semibold">
+                Pass rate per run{trendProject ? ` · ${trendProject.name}` : ""}
+              </h2>
+              <span className="text-[13px]" style={{ color: "var(--d-fg-3)" }}>{trendRuns.length} runs</span>
+            </div>
+            <div className="px-[14px] pb-[4px] pt-[12px]"><TrendChart runs={trendRuns} /></div>
+          </section>
+
+          <section className="qm-panel">
+            <div className="flex items-center justify-between gap-[14px] px-[16px] py-[11px]"
+                 style={{ borderBottom: "1px solid var(--d-line)" }}>
+              <h2 className="text-[15px] font-semibold">Needs attention</h2>
+              <span className="text-[13px]" style={{ color: "var(--d-fg-3)" }}>{attention.length} items</span>
+            </div>
+            {attention.length ? attention.map((a, i) => (
+              <Link key={i} href={a.href}
+                    className="grid grid-cols-[auto_1fr] items-start gap-[13px] px-[16px] py-[12px] transition-colors"
+                    style={{ borderTop: i ? "1px solid var(--d-line-soft)" : undefined }}>
+                <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[7px]"
+                      style={{ color: a.tone === "bad" ? "var(--d-bad)" : "var(--d-warn)",
+                               background: a.tone === "bad" ? "var(--d-bad-soft)" : "var(--d-warn-soft)" }}>
+                  {a.tone === "bad" ? <TrendingDown size={15} /> : <Bug size={15} />}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[14.5px] font-semibold">{a.title}</span>
+                  <span className="mt-[2px] block text-[13.5px]" style={{ color: "var(--d-fg-2)" }}>{a.detail}</span>
+                  <span className="mt-[6px] flex items-center gap-[5px] text-[13.5px] font-medium"
+                        style={{ color: "var(--d-accent)" }}>{a.cta}<ChevronRight size={14} /></span>
+                </span>
+              </Link>
+            )) : (
+              <div className="px-[16px] py-[34px] text-center text-[13.5px]" style={{ color: "var(--d-fg-3)" }}>
+                Nothing is waiting on anyone. Every project is covered.
+              </div>
+            )}
+          </section>
+        </div>
+
+        <section className="qm-panel mb-[16px]">
+          <div className="flex items-center justify-between gap-[14px] px-[16px] py-[11px]"
+               style={{ borderBottom: "1px solid var(--d-line)" }}>
+            <h2 className="text-[15px] font-semibold">Projects</h2>
+            <span className="text-[13px]" style={{ color: "var(--d-fg-3)" }}>worst first</span>
           </div>
           <div className="overflow-x-auto">
-            <div className="min-w-[880px]">
-              <div className="grid grid-cols-[24px_1.9fr_96px_150px_110px_130px_96px_28px] gap-[12px] border-y border-border p-[8px_18px] text-[10px] font-semibold uppercase tracking-[0.05em] text-text-faint">
-                <div>#</div><div>Project</div><div>Health</div><div>Automation</div><div>Runs</div><div>Last activity</div><div>Trend</div><div />
-              </div>
-              {projects.length ? projects.map((p) => (
-                <Link href={`/projects/${p.code}/dashboards`} key={p.code} className="grid grid-cols-[24px_1.9fr_96px_150px_110px_130px_96px_28px] items-center gap-[12px] border-b border-border p-[12px_18px] transition-colors hover:bg-surface-hover">
-                  <div className="text-[12px] font-bold tabular-nums text-text-faint">{p.rank}</div>
-                  <div className="flex min-w-0 items-center gap-[11px]">
-                    <div className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[8px] text-[12px] font-bold" style={{ background: p.iconBg, color: p.iconColor }}>{p.abbr}</div>
-                    <div className="min-w-0">
-                      <div className="truncate text-[13px] font-semibold">{p.name}</div>
-                      <div className="text-[10.5px] text-text-faint">{p.cases} cases · {p.suites} suites</div>
-                    </div>
-                  </div>
-                  <div><span className="rounded-full p-[3px_9px] text-[11.5px] font-bold tabular-nums" style={{ background: p.healthBg, color: p.healthColor }}>{p.health}%</span></div>
-                  <div className="flex items-center gap-[8px]"><div className="h-[5px] flex-1 overflow-hidden rounded-[3px] bg-surface-hover"><div className="h-full bg-primary" style={{ width: p.autow }} /></div><span className="text-[11.5px] font-semibold tabular-nums text-text-muted">{p.auto}%</span></div>
-                  <div className="text-[12.5px] tabular-nums"><span className="font-bold text-primary">{p.activeRuns}</span><span className="text-text-faint"> / {p.totalRuns}</span></div>
-                  <div className="flex items-center gap-[6px] text-[11.5px] text-text-muted"><span className="h-[6px] w-[6px] rounded-full" style={{ background: p.actDot }} />{p.lastActivity}</div>
-                  <div><svg width="78" height="24" viewBox="0 0 78 26" preserveAspectRatio="none" className="overflow-visible"><polyline points={p.spark} fill="none" stroke={p.sparkColor} strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" /></svg></div>
-                  <div className="flex justify-center text-text-faint"><ChevronRight size={18} /></div>
-                </Link>
-              )) : <div className="p-[28px_18px] text-center text-[13px] text-text-muted">No projects yet.</div>}
-            </div>
+            <table className="w-full min-w-[760px] border-collapse">
+              <thead>
+                <tr style={{ background: "var(--d-panel-2)", borderBottom: "1px solid var(--d-line)" }}>
+                  {["Project", "Pass rate", "Failed", "Blocked", "Invalid", "Not yet run", "Last run"].map((h, i) => (
+                    <th key={h} className={`px-[16px] py-[8px] text-[12.5px] font-semibold whitespace-nowrap ${i ? "text-right" : "text-left"}`}
+                        style={{ color: "var(--d-fg-2)" }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {projectRows.map((row) => (
+                  <tr key={row.code} className="transition-colors hover:bg-[var(--d-panel-2)]"
+                      style={{ borderBottom: "1px solid var(--d-line-soft)" }}>
+                    <td className="h-[var(--d-row)] whitespace-nowrap px-[16px]">
+                      <Link href={`/projects/${row.code}/dashboards`} className="inline-flex items-baseline">
+                        <span className="font-semibold">{row.code}</span>
+                        <span className="ml-[9px] text-[13.5px]" style={{ color: "var(--d-fg-3)" }}>{row.name}</span>
+                      </Link>
+                    </td>
+                    <td className="h-[var(--d-row)] whitespace-nowrap px-[16px] text-right">
+                      {row.passRate === null ? <span style={{ color: "var(--d-fg-3)", opacity: .5 }}>—</span> : (
+                        <span className="inline-flex items-center justify-end gap-[8px]">
+                          <span className="h-[7px] w-[7px] shrink-0 rounded-full"
+                                style={{ background: row.passRate >= 95 ? "var(--d-ok)" : row.passRate >= 90 ? "var(--d-warn)" : "var(--d-bad)" }} />
+                          <span className="w-[42px] text-right text-[14.5px] font-semibold">{row.passRate}%</span>
+                        </span>
+                      )}
+                    </td>
+                    {([["failed", row.failed, "bad"], ["blocked", row.blocked, "warn"], ["invalid", row.invalid, "warn"], ["untested", row.untested, "mut"]] as const).map(([k, v, tone]) => (
+                      <td key={k} className="h-[var(--d-row)] whitespace-nowrap px-[16px] text-right">
+                        {v ? (
+                          <span className="inline-flex h-[23px] items-center rounded-[5px] px-[9px] text-[13px] font-semibold"
+                                style={tone === "bad" ? { background: "var(--d-bad-soft)", color: "var(--d-bad)" }
+                                     : tone === "warn" ? { background: "var(--d-warn-soft)", color: "var(--d-warn)" }
+                                     : { background: "color-mix(in srgb, var(--d-fg) 8%, transparent)", color: "var(--d-fg-2)" }}>
+                            {v.toLocaleString()}
+                          </span>
+                        ) : <span style={{ color: "var(--d-fg-3)", opacity: .5 }}>—</span>}
+                      </td>
+                    ))}
+                    <td className="h-[var(--d-row)] whitespace-nowrap px-[16px] text-right text-[13.5px]"
+                        style={{ color: "var(--d-fg-3)" }}>{row.lastRun}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
+        </section>
 
         <div className="mb-[14px] rounded-[12px] border border-border bg-surface p-[16px] shadow-sm">
           <div className="mb-[14px] flex items-center justify-between">

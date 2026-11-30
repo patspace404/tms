@@ -7,7 +7,8 @@ const prismaMock = vi.hoisted(() => ({
     findMany: vi.fn()
   },
   testRunResult: {
-    findMany: vi.fn()
+    findMany: vi.fn(),
+    count: vi.fn()
   },
   testRun: {
     findMany: vi.fn()
@@ -120,6 +121,8 @@ function mockDashboardData() {
 
   // First testRunResult.findMany -> current results, second -> previous results.
   prismaMock.testRunResult.findMany.mockResolvedValueOnce(currentResults).mockResolvedValueOnce([]);
+  // "Not yet run" is a count over everything, not a windowed findMany.
+  prismaMock.testRunResult.count.mockResolvedValueOnce(4).mockResolvedValueOnce(12);
 
   // First testRun.findMany -> current runs, second -> previous runs.
   prismaMock.testRun.findMany
@@ -172,6 +175,7 @@ function mockEmptyDashboardData() {
   getServerSessionMock.mockResolvedValue(null);
   prismaMock.project.findMany.mockResolvedValue([]);
   prismaMock.testRunResult.findMany.mockResolvedValue([]);
+  prismaMock.testRunResult.count.mockResolvedValue(0);
   prismaMock.testRun.findMany.mockResolvedValue([]);
   prismaMock.linkedIssue.findMany.mockResolvedValue([]);
   prismaMock.auditLog.findMany.mockResolvedValue([]);
@@ -188,9 +192,8 @@ describe("GlobalDashboardPage", () => {
 
     const html = await renderDashboard();
 
-    expect(html).toContain("QA Overview");
-    expect(html).toContain("Portfolio");
-    expect(html).toContain("Quality across all 1 projects");
+    expect(html).toContain("Dashboard");
+    expect(html).toContain("1 projects");
     expect(html).toContain("last 30 days");
   });
 
@@ -199,13 +202,14 @@ describe("GlobalDashboardPage", () => {
 
     const html = await renderDashboard();
 
-    expect(html).toContain("Overall pass rate");
+    expect(html).toContain("Pass rate");
     expect(html).toContain(">50%<"); // 1 of 2 current results passed
-    expect(html).toContain("Total projects");
-    expect(html).toContain("Total runs");
-    expect(html).toContain(">2<"); // sum of _count.testRuns
-    expect(html).toContain("Org automation");
-    expect(html).toContain(">67%<"); // 2 of 3 cases automated
+    expect(html).toContain("Failed");
+    expect(html).toContain("Blocked");
+    // Awaiting a verdict is counted over everything, not over the window.
+    expect(html).toContain("Not yet run");
+    expect(html).toContain(">4<");
+    expect(html).toContain("of 12");
   });
 
   it("renders the ranked project list and quality grid visualizations", async () => {
@@ -213,10 +217,15 @@ describe("GlobalDashboardPage", () => {
 
     const html = await renderDashboard();
 
-    expect(html).toContain("Projects, ranked by health");
-    expect(html).toContain("click a project to open its overview");
+    expect(html).toContain("Projects");
+    // The page opens on what is wrong, and the table is ordered worst first.
+    expect(html).toContain("Needs attention");
+    expect(html).toContain("worst first");
+    expect(html).toContain("Pass rate per run");
+    // A trend needs two completed runs to mean anything; this fixture has one,
+    // so the panel says so rather than drawing a line through a single point.
+    expect(html).toContain("Not enough completed runs");
     expect(html).toContain("Quality grid");
-    expect(html).toContain("<polyline"); // sparkline trend markup
   });
 
   it("renders project, schedule, activity, and risk data from mocked dashboard data", async () => {
@@ -240,8 +249,8 @@ describe("GlobalDashboardPage", () => {
 
     expect(html).toContain(">0<");
     expect(html).toContain(">0%<");
-    expect(html).toContain("Quality across all 0 projects");
-    expect(html).toContain("No projects yet.");
+    expect(html).toContain("0 projects");
+    expect(html).toContain("Nothing is waiting on anyone.");
     expect(html).toContain("No execution data in the last 30 days.");
     expect(html).toContain("No items to review.");
     expect(html).toContain("No assigned active work.");
