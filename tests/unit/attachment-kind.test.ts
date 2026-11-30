@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isDocumentUrl, isVideoUrl } from "@/lib/attachment-kind";
+import { isDocumentUrl, isVideoUrl, watchUrlFor } from "@/lib/attachment-kind";
 
 describe("isVideoUrl", () => {
   it("recognises a Mac screen recording", () => {
@@ -40,5 +40,32 @@ describe("isDocumentUrl", () => {
   it("does not claim video or images", () => {
     expect(isDocumentUrl("/api/uploads/clip.mov")).toBe(false);
     expect(isDocumentUrl("/api/uploads/shot.png")).toBe(false);
+  });
+});
+
+describe("watchUrlFor", () => {
+  it("sends a screen recording to the player page", () => {
+    expect(
+      watchUrlFor("/api/uploads/projects/abc/attachments/def.mov"),
+    ).toBe("/attachments/projects/abc/attachments/def.mov");
+  });
+
+  it("covers every video extension the thumbnails already knew about", () => {
+    for (const ext of ["mp4", "webm", "mov", "m4v", "avi", "mkv", "ogv"]) {
+      expect(watchUrlFor(`/api/uploads/a/b.${ext}`)).toBe(`/attachments/a/b.${ext}`);
+    }
+  });
+
+  it("leaves images and documents alone — the browser already shows those", () => {
+    expect(watchUrlFor("/api/uploads/a/shot.png")).toBeNull();
+    expect(watchUrlFor("/api/uploads/a/trace.zip")).toBeNull();
+    expect(watchUrlFor("/api/uploads/a/report.pdf")).toBeNull();
+  });
+
+  it("declines a video this app does not serve, so the caller links at the file", () => {
+    // Uploaded before attachments were proxied through our own origin.
+    expect(watchUrlFor("https://s3.amazonaws.com/bucket/old.mov")).toBeNull();
+    expect(watchUrlFor(undefined)).toBeNull();
+    expect(watchUrlFor("")).toBeNull();
   });
 });
