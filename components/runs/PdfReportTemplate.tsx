@@ -1,5 +1,32 @@
 import React from "react";
 import { formatThaiTime } from "@/lib/utils";
+import { watchUrlFor } from "@/lib/attachment-kind";
+
+/**
+ * One attachment, as a link in the printed report.
+ *
+ * A screen recording gets sent to the player page rather than at the file, so
+ * that clicking the link in the PDF plays it instead of downloading it. The
+ * label says which it will be, because a reader deciding whether to click
+ * deserves to know whether a 200MB download is about to start.
+ */
+function AttachmentLink({ att }: { att: any }) {
+  const watch = watchUrlFor(att.url);
+  const label = att.name || att.originalName || "File";
+  return (
+    <a
+      href={watch || att.url}
+      style={{
+        fontSize: "12px",
+        color: "#3b82f6",
+        textDecoration: "none",
+        borderBottom: "1px solid #3b82f6",
+      }}
+    >
+      {watch ? `▶ Watch recording: ${label}` : `📄 Attachment: ${label}`}
+    </a>
+  );
+}
 
 interface PdfReportTemplateProps {
   run: any;
@@ -803,17 +830,7 @@ export function PdfReportTemplate({
                             </div>
                           </>
                         ) : (
-                          <a
-                            href={att.url}
-                            style={{
-                              fontSize: "12px",
-                              color: "#3b82f6",
-                              textDecoration: "none",
-                              borderBottom: "1px solid #3b82f6",
-                            }}
-                          >
-                            📄 Attachment: {att.name || "File"}
-                          </a>
+                          <AttachmentLink att={att} />
                         )}
                       </div>,
                     );
@@ -1137,19 +1154,7 @@ export function PdfReportTemplate({
                                                 </div>
                                               </>
                                             ) : (
-                                              <a
-                                                href={att.url}
-                                                style={{
-                                                  fontSize: "12px",
-                                                  color: "#3b82f6",
-                                                  textDecoration: "none",
-                                                  borderBottom:
-                                                    "1px solid #3b82f6",
-                                                }}
-                                              >
-                                                📄 Attachment:{" "}
-                                                {att.name || "File"}
-                                              </a>
+                                              <AttachmentLink att={att} />
                                             )}
                                           </div>
                                         ),
