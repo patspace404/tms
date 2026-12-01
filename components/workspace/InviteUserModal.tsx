@@ -6,24 +6,27 @@ import { Button } from "@/components/ui/Button";
 
 interface InviteUserModalProps {
   onClose: () => void;
+  onInvited?: () => void | Promise<void>;
 }
 
-export function InviteUserModal({ onClose }: InviteUserModalProps) {
+export function InviteUserModal({ onClose, onInvited }: InviteUserModalProps) {
   const [activeTab, setActiveTab] = useState<"single" | "bulk">("single");
   const [email, setEmail] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [roleId, setRoleId] = useState("");
-  const [roles, setRoles] = useState<any[]>([]);
+  const [roles, setRoles] = useState<{ id: string; title: string; description?: string; isDefault?: boolean }[]>([]);
+  const [rolesError, setRolesError] = useState("");
   const [isLoadingRoles, setIsLoadingRoles] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [bulkText, setBulkText] = useState("");
   const [bulkBusy, setBulkBusy] = useState(false);
-  const [bulkResult, setBulkResult] = useState<{ sent: number; failed: number } | null>(null);
+  const [bulkResult, setBulkResult] = useState<{ sent: number; failures: Array<{ email: string; reason: string }> } | null>(null);
 
   const handleBulkInvite = async () => {
+    if (!roleId || bulkBusy) return;
     setError("");
     setBulkResult(null);
     const emails = Array.from(
@@ -41,40 +44,52 @@ export function InviteUserModal({ onClose }: InviteUserModalProps) {
     }
     setBulkBusy(true);
     let sent = 0;
-    let failed = 0;
-    for (const em of valid) {
+    const failures = emails.filter((email) => !valid.includes(email)).map((email) => ({ email, reason: "Invalid email address" }));
+    for (const email of valid) {
       try {
-        const r = await fetch("/api/workspace/invites", {
+        const response = await fetch("/api/workspace/invites", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: em, roleId }),
+          body: JSON.stringify({ email, roleId }),
         });
-        r.ok ? sent++ : failed++;
+        if (response.ok) {
+          sent++;
+        } else {
+          const data = await response.json().catch(() => ({}));
+          failures.push({ email, reason: data.error || "Invitation failed" });
+        }
       } catch {
-        failed++;
+        failures.push({ email, reason: "Network error" });
       }
     }
     setBulkBusy(false);
-    setBulkResult({ sent, failed });
-    if (sent > 0) setTimeout(onClose, 1800);
+    setBulkResult({ sent, failures });
+    setBulkText(failures.map(({ email }) => email).join("\n"));
+    if (sent) void onInvited?.();
   };
 
   React.useEffect(() => {
     fetch("/api/workspace/roles")
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error("Could not load workspace roles.");
+        return res.json();
+      })
       .then((data) => {
         if (data.success && data.roles?.length > 0) {
           setRoles(data.roles);
-          const def = data.roles.find((r: any) => r.isDefault);
+          const def = data.roles.find((role: { isDefault?: boolean }) => role.isDefault);
           setRoleId(def ? def.id : data.roles[0].id);
+        } else {
+          setRolesError("No workspace roles are available.");
         }
       })
-      .catch((err) => console.error("Failed to fetch roles", err))
+      .catch(() => setRolesError("Could not load workspace roles."))
       .finally(() => setIsLoadingRoles(false));
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!roleId || isSubmitting || success) return;
     setIsSubmitting(true);
     setError("");
     try {
@@ -85,6 +100,7 @@ export function InviteUserModal({ onClose }: InviteUserModalProps) {
       });
       if (res.ok) {
         setSuccess(true);
+        void onInvited?.();
         setTimeout(onClose, 2000);
       } else {
         const data = await res.json();
@@ -103,19 +119,21 @@ export function InviteUserModal({ onClose }: InviteUserModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[color:oklch(0.18_0.015_264)]/40 backdrop-blur-[1px]">
-      <div className="bg-surface rounded-[13px] shadow-[var(--shadow-dialog)] w-full max-w-lg flex flex-col max-h-[90vh] overflow-hidden border border-border">
+      <div role="dialog" aria-modal="true" aria-labelledby="invite-title" className="bg-surface rounded-[13px] shadow-[var(--shadow-dialog)] w-full max-w-lg flex flex-col max-h-[90vh] overflow-hidden border border-border">
         {/* Header */}
         <div className="flex items-center justify-between px-6 pt-5 pb-4 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-primary-light flex items-center justify-center">
               <UserPlus size={15} className="text-primary-text" />
             </div>
-            <h2 className="text-base font-bold text-text-main">
+            <h2 id="invite-title" className="text-base font-bold text-text-main">
               Invite new member
             </h2>
           </div>
           <button
             onClick={onClose}
+            aria-label="Close invitation form"
+            disabled={isSubmitting || bulkBusy}
             className="p-1.5 rounded-lg text-text-muted hover:text-text-muted hover:bg-surface-hover transition-colors"
           >
             <X size={18} />
@@ -127,7 +145,10 @@ export function InviteUserModal({ onClose }: InviteUserModalProps) {
           {(["single", "bulk"] as const).map((tab) => (
             <button
               key={tab}
-              onClick={() => setActiveTab(tab)}
+              type="button"
+              aria-pressed={activeTab === tab}
+              disabled={isSubmitting || bulkBusy}
+              onClick={() => { setError(""); setActiveTab(tab); }}
               className={`pb-3 text-sm font-semibold capitalize border-b-2 transition-colors ${
                 activeTab === tab
                   ? "border-primary text-primary-text"
@@ -141,6 +162,7 @@ export function InviteUserModal({ onClose }: InviteUserModalProps) {
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto px-6 py-5">
+          {rolesError && <p role="alert" className="mb-3 text-sm text-danger">{rolesError}</p>}
           {activeTab === "single" ? (
             <form
               id="invite-form"
@@ -244,14 +266,12 @@ export function InviteUserModal({ onClose }: InviteUserModalProps) {
                 </div>
               )}
               {bulkResult && (
-                <div className="p-3 text-sm rounded-lg border bg-success-soft border-success/15 text-success-foreground">
-                  Sent {bulkResult.sent} invitation
-                  {bulkResult.sent !== 1 ? "s" : ""}
-                  {bulkResult.failed > 0 && (
-                    <span className="text-danger">
-                      {" "}
-                      · {bulkResult.failed} failed (already a member / invalid)
-                    </span>
+                <div role="status" className="rounded-lg border border-border bg-surface-hover p-3 text-sm">
+                  <p>{bulkResult.sent} sent · {bulkResult.failures.length} failed</p>
+                  {bulkResult.failures.length > 0 && (
+                    <ul className="mt-2 space-y-1 text-danger">
+                      {bulkResult.failures.map(({ email, reason }) => <li key={email}>{email} — {reason}</li>)}
+                    </ul>
                   )}
                 </div>
               )}
@@ -299,8 +319,8 @@ export function InviteUserModal({ onClose }: InviteUserModalProps) {
 
         {/* Footer */}
         <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-border shrink-0">
-          <Button onClick={onClose} type="button" variant="secondary">
-            Cancel
+          <Button onClick={onClose} type="button" variant="secondary" disabled={isSubmitting || bulkBusy}>
+            {bulkResult ? "Done" : "Cancel"}
           </Button>
           {activeTab === "single" ? (
             <Button

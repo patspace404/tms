@@ -7,23 +7,23 @@ import { generateInviteEmailHtml } from "@/lib/email-templates";
 import { sendEmail } from "@/lib/mailer";
 
 export async function GET() {
+  const actor = await getSessionUser();
+  if (!actor) return unauthorized();
+  if (!canManageUsers(actor)) return forbidden();
   try {
     const invites = await prisma.invitation.findMany({
       where: { status: "PENDING" },
       orderBy: { createdAt: "desc" },
+      select: { id: true, email: true, roleId: true, roleTitle: true, status: true, createdAt: true, expiresAt: true },
     });
 
     const roles = await prisma.workspaceRole.findMany({
       select: { id: true, title: true },
     });
-    const roleMap = roles.reduce((acc: any, role: any) => {
-      acc[role.id] = role.title;
-      return acc;
-    }, {});
-
-    const mappedInvites = invites.map((invite) => ({
-      ...invite,
-      accessRoleName: invite.roleId ? roleMap[invite.roleId] : "Member",
+    const roleMap = new Map(roles.map(({ id, title }) => [id, title]));
+    const mappedInvites = invites.map(({ id, email, roleId, roleTitle, status, createdAt, expiresAt }) => ({
+      id, email, status, createdAt, expiresAt,
+      accessRoleName: (roleId && roleMap.get(roleId)) || roleTitle || "Member",
     }));
 
     return NextResponse.json({ success: true, invites: mappedInvites });
@@ -42,13 +42,17 @@ export async function POST(req: Request) {
   if (!canManageUsers(actor)) return forbidden();
   try {
     const body = await req.json();
-    const { email, roleId } = body;
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const roleId = typeof body.roleId === "string" ? body.roleId : "";
 
     if (!email || !roleId) {
       return NextResponse.json(
         { error: "Email and role are required" },
         { status: 400 },
       );
+    }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      return NextResponse.json({ error: "Enter a valid email address" }, { status: 400 });
     }
     // Names are optional (bulk invites derive a first name from the address).
     const firstName = body.firstName || email.split("@")[0];
@@ -67,7 +71,8 @@ export async function POST(req: Request) {
     const role = await prisma.workspaceRole.findUnique({
       where: { id: roleId },
     });
-    const roleTitle = role?.title || "Member";
+    if (!role) return NextResponse.json({ error: "Workspace role not found" }, { status: 400 });
+    const roleTitle = role.title;
 
     const token = uuidv4();
     const expiresAt = new Date();

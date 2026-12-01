@@ -15,7 +15,13 @@ export async function POST(req: Request) {
       triggerType = "Manual (Admin UI)",
       commitHash,
       commitMessage,
+      note,
     } = await req.json().catch(() => ({}));
+
+    const logNote = typeof note === "string" ? note.trim().replace(/\s+/g, " ") : "";
+    if (logNote.length > 200) {
+      return NextResponse.json({ error: "Deployment note must be 200 characters or fewer" }, { status: 400 });
+    }
 
     // Check if there's already a pending or building deployment to avoid spam
     const active = await prisma.deploymentLog.findFirst({
@@ -35,7 +41,7 @@ export async function POST(req: Request) {
         trigger: triggerType,
         commitHash,
         commitMessage,
-        logs: "Deployment queued and waiting for daemon...",
+        logs: ["Deployment queued and waiting for daemon...", logNote && `Note: ${logNote}`].filter(Boolean).join("\n"),
       },
     });
 

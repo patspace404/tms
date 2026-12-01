@@ -1,70 +1,44 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Button } from "@/components/ui/Button";
-import {
-  Send,
-  Mail,
-  Clock,
-  History,
-  RefreshCw,
-  Ban,
-  UserPlus,
-  ChevronDown,
-  Loader2,
-} from "lucide-react";
+import { InviteUserModal } from "@/components/workspace/InviteUserModal";
+import { Send, Mail, Clock, History, RefreshCw, Ban } from "lucide-react";
+
+type Invitation = {
+  id: string;
+  email: string;
+  accessRoleName: string;
+  createdAt: string;
+  expiresAt: string;
+};
 
 export default function WorkspaceInvitesPage() {
-  const [invites, setInvites] = useState<any[]>([]);
+  const [invites, setInvites] = useState<Invitation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"SINGLE" | "BULK">("SINGLE");
-  
-  const [email, setEmail] = useState("");
-  const [roleId, setRoleId] = useState("");
-  const [roles, setRoles] = useState<any[]>([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
-  const fetchInvites = () => {
-    fetch("/api/workspace/invites")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) setInvites(data.invites);
-        setIsLoading(false);
-      })
-      .catch((err) => {
-        console.error(err);
-        setIsLoading(false);
-      });
-  };
-  
-  const fetchRoles = () => {
-    fetch("/api/workspace/roles")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) {
-          setRoles(data.roles);
-          const defRole = data.roles.find((r: any) => r.isDefault);
-          if (defRole) setRoleId(defRole.id);
-          else if (data.roles.length > 0) setRoleId(data.roles[0].id);
-        }
-      });
-  };
-
-  useEffect(() => {
-    fetchInvites();
-    fetchRoles();
+  const fetchInvites = useCallback(async () => {
+    try {
+      const response = await fetch("/api/workspace/invites");
+      if (!response.ok) {
+        throw new Error(response.status === 403 ? "Your role cannot manage workspace invitations." : "Could not load workspace invitations.");
+      }
+      const data = await response.json();
+      setInvites(data.invites);
+      setLoadError(null);
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : "Could not load workspace invitations.");
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
-  const openInvite = () => {
-    setEmail("");
-    setIsModalOpen(true);
-  };
+  useEffect(() => { void fetchInvites(); }, [fetchInvites]);
 
   const handleDelete = async (id: string) => {
     setConfirmDeleteId(null);
@@ -95,33 +69,6 @@ export default function WorkspaceInvitesPage() {
     }
   };
 
-  const handleSendInvite = async () => {
-    if (!email.trim()) {
-      toast.error("Email is required");
-      return;
-    }
-    setIsSubmitting(true);
-    try {
-      const res = await fetch("/api/workspace/invites", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, roleId }),
-      });
-      if (res.ok) {
-        setIsModalOpen(false);
-        toast.success("Invitation sent");
-        fetchInvites();
-      } else {
-        const data = await res.json();
-        toast.error(data.error || "Failed to send invitation");
-      }
-    } catch (err) {
-      toast.error("Something went wrong");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   const getStatusStyle = (expiresAt: string) => {
     const isExpired = new Date(expiresAt) < new Date();
     if (isExpired) return { status: 'Expired', bg: 'var(--surface-2)', color: 'var(--text-faint)', Icon: History };
@@ -145,6 +92,8 @@ export default function WorkspaceInvitesPage() {
     );
   }
 
+  if (loadError) return <p role="alert" className="qm-empty m-5">{loadError}</p>;
+
   return (
     <div className="qm-content max-w-[1060px]">
       <div className="flex items-center gap-[12px] mb-[16px]">
@@ -152,7 +101,7 @@ export default function WorkspaceInvitesPage() {
           Pending invites <span className="text-text-faint font-normal">· {invites.length}</span>
         </div>
         <div className="flex-1" />
-        <Button size="sm" onClick={openInvite}>
+        <Button size="sm" onClick={() => setIsModalOpen(true)}>
           <Send size={15} />
           Invite new member
         </Button>
@@ -189,9 +138,9 @@ export default function WorkspaceInvitesPage() {
                   {st.status}
                 </span>
               </div>
-              <div className="flex gap-[10px] justify-end opacity-0 group-hover:opacity-100 transition-opacity">
-                <button onClick={() => handleResend(inv.id)} className="text-text-faint hover:text-text-main flex items-center" title="Resend"><RefreshCw size={16} /></button>
-                <button onClick={() => setConfirmDeleteId(inv.id)} className="text-text-faint hover:text-danger flex items-center" title="Revoke"><Ban size={16} /></button>
+              <div className="flex gap-[10px] justify-end">
+                <button onClick={() => handleResend(inv.id)} className="text-text-faint hover:text-text-main flex items-center" aria-label={`Resend invitation to ${inv.email}`}><RefreshCw size={16} /></button>
+                <button onClick={() => setConfirmDeleteId(inv.id)} className="text-text-faint hover:text-danger flex items-center" aria-label={`Revoke invitation for ${inv.email}`}><Ban size={16} /></button>
               </div>
             </div>
           );
@@ -205,92 +154,8 @@ export default function WorkspaceInvitesPage() {
         )}
       </div>
 
-      {/* invite modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-[54px]" style={{ background: "color(display-p3 0 0 0 / 0.4)" }} onClick={() => setIsModalOpen(false)}>
-          <div 
-            className="w-full max-w-[440px] bg-surface border border-border rounded-[15px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-[10px] p-[18px_20px_14px]">
-              <div className="w-[34px] h-[34px] rounded-[9px] bg-primary-soft text-primary-text flex items-center justify-center">
-                <UserPlus size={18} />
-              </div>
-              <div className="text-[15.5px] font-semibold text-text-main">Invite members</div>
-            </div>
-            
-            <div className="flex gap-[3px] m-[0_20px] bg-surface-2 border border-border rounded-[9px] p-[3px]">
-              <button 
-                onClick={() => setActiveTab("SINGLE")}
-                className="flex-1 text-center py-[6px] rounded-[7px] text-[12.5px] transition-all"
-                style={{
-                  background: activeTab === "SINGLE" ? "var(--surface)" : "transparent",
-                  fontWeight: activeTab === "SINGLE" ? "600" : "500",
-                  color: activeTab === "SINGLE" ? "var(--text-main)" : "var(--text-muted)",
-                  boxShadow: activeTab === "SINGLE" ? "var(--shadow-sm)" : "none"
-                }}
-              >
-                Single
-              </button>
-              <button 
-                onClick={() => setActiveTab("BULK")}
-                className="flex-1 text-center py-[6px] rounded-[7px] text-[12.5px] transition-all cursor-not-allowed opacity-60"
-                style={{
-                  background: activeTab === "BULK" ? "var(--surface)" : "transparent",
-                  fontWeight: activeTab === "BULK" ? "600" : "500",
-                  color: activeTab === "BULK" ? "var(--text-main)" : "var(--text-muted)",
-                  boxShadow: activeTab === "BULK" ? "var(--shadow-sm)" : "none"
-                }}
-                disabled
-                title="Bulk invite coming soon"
-              >
-                Bulk paste
-              </button>
-            </div>
-            
-            <div className="p-[16px_20px] flex flex-col gap-[14px]">
-              <div>
-                <label className="block text-[12px] text-text-muted mb-[6px]">Email address</label>
-                <div className="flex items-center gap-[9px] h-[42px] px-[13px] rounded-[11px] bg-surface shadow-[inset_0_0_0_2px_var(--ring)] text-[14px] focus-within:shadow-[inset_0_0_0_2px_var(--primary-color)] transition-shadow">
-                  <Mail size={17} className="text-text-faint shrink-0" />
-                  <input
-                    type="email" 
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    placeholder="new.hire@example.com"
-                    className="w-full bg-transparent outline-none text-text-main"
-                  />
-                </div>
-              </div>
-              
-              <div>
-                <label className="block text-[12px] text-text-muted mb-[6px]">Role</label>
-                <div className="flex items-center h-[42px] px-[13px] rounded-[11px] bg-surface shadow-[inset_0_0_0_1px_var(--border-color)] text-[13.5px] focus-within:shadow-[inset_0_0_0_2px_var(--primary-color)] transition-shadow">
-                  <select
-                    value={roleId}
-                    onChange={e => setRoleId(e.target.value)}
-                    className="w-full bg-transparent outline-none text-text-main appearance-none"
-                  >
-                    {roles.map(r => (
-                      <option key={r.id} value={r.id}>{r.title}</option>
-                    ))}
-                  </select>
-                  <ChevronDown size={17} className="text-text-faint pointer-events-none" />
-                </div>
-              </div>
-            </div>
-            
-            <div className="flex justify-end gap-[9px] p-[14px_20px] border-t border-border bg-surface">
-              <Button variant="ghost" size="sm" onClick={() => setIsModalOpen(false)}>
-                Cancel
-              </Button>
-              <Button size="sm" onClick={handleSendInvite} disabled={isSubmitting}>
-                {isSubmitting ? <Loader2 size={16} className="animate-spin" /> : <Send size={15} />}
-                Send invite
-              </Button>
-            </div>
-          </div>
-        </div>
+        <InviteUserModal onClose={() => setIsModalOpen(false)} onInvited={fetchInvites} />
       )}
 
       {confirmDeleteId && (

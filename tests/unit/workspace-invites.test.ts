@@ -5,6 +5,7 @@ const invitationMock = vi.hoisted(() => ({
   findUnique: vi.fn(),
   create: vi.fn(),
   delete: vi.fn(),
+  updateMany: vi.fn(),
 }));
 
 const userMock = vi.hoisted(() => ({
@@ -46,6 +47,7 @@ vi.mock("@/lib/email-templates", () => ({
 }));
 
 import { GET, POST } from "@/app/api/workspace/invites/route";
+import { POST as resend } from "@/app/api/workspace/invites/[id]/resend/route";
 
 function jsonRequest(body?: unknown) {
   return new Request("http://localhost/api/workspace/invites", {
@@ -64,11 +66,14 @@ const validBody = {
 };
 
 describe("GET /api/workspace/invites", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    apiAuthMock.getSessionUser.mockResolvedValue({ id: "u1", role: "ADMIN" });
+  });
 
   it("returns list of pending invites with role names", async () => {
     invitationMock.findMany.mockResolvedValue([
-      { id: "inv-1", email: "a@b.com", roleId: "role-001", status: "PENDING" },
+      { id: "inv-1", email: "a@b.com", roleId: "role-001", status: "PENDING", token: "private" },
     ]);
     workspaceRoleMock.findMany.mockResolvedValue([{ id: "role-001", title: "Editor" }]);
 
@@ -77,6 +82,13 @@ describe("GET /api/workspace/invites", () => {
 
     expect(res.status).toBe(200);
     expect(body.invites[0].accessRoleName).toBe("Editor");
+    expect(body.invites[0]).not.toHaveProperty("token");
+  });
+
+  it("does not disclose invitations to users without invite permissions", async () => {
+    apiAuthMock.getSessionUser.mockResolvedValue({ id: "viewer", role: "USER" });
+    expect((await GET()).status).toBe(403);
+    expect(invitationMock.findMany).not.toHaveBeenCalled();
   });
 });
 
@@ -110,6 +122,7 @@ describe("POST /api/workspace/invites", () => {
 
   it("creates invitation and sends email successfully", async () => {
     userMock.findUnique.mockResolvedValue(null);
+    workspaceRoleMock.findUnique.mockResolvedValue({ title: "Editor" });
     invitationMock.create.mockResolvedValue({ id: "inv-2", ...validBody, token: "test-uuid-token" });
     sendEmailMock.mockResolvedValue({ success: true });
 
@@ -125,6 +138,7 @@ describe("POST /api/workspace/invites", () => {
 
   it("deletes invitation and returns 500 when email fails to send", async () => {
     userMock.findUnique.mockResolvedValue(null);
+    workspaceRoleMock.findUnique.mockResolvedValue({ title: "Editor" });
     invitationMock.create.mockResolvedValue({ id: "inv-3", ...validBody });
     sendEmailMock.mockResolvedValue({ success: false, error: "SMTP error" });
 
@@ -132,5 +146,32 @@ describe("POST /api/workspace/invites", () => {
 
     expect(res.status).toBe(500);
     expect(invitationMock.delete).toHaveBeenCalledWith({ where: { id: "inv-3" } });
+  });
+});
+
+
+describe("Workspace invite resend", () => {
+  const invite = { id: "inv-1", email: "member@example.com", status: "PENDING", token: "existing-token", firstName: "Member", lastName: "", roleTitle: "Member" };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    apiAuthMock.getSessionUser.mockResolvedValue({ id: "u1", role: "ADMIN" });
+    invitationMock.findUnique.mockResolvedValue(invite);
+  });
+
+  it("keeps the previous link and expiry if sending fails", async () => {
+    sendEmailMock.mockResolvedValue({ success: false, error: "SMTP unavailable" });
+    expect((await resend(jsonRequest({}), { params: Promise.resolve({ id: invite.id }) })).status).toBe(500);
+    expect(invitationMock.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("extends the pending invite after the existing link is sent", async () => {
+    sendEmailMock.mockResolvedValue({ success: true });
+    invitationMock.updateMany.mockResolvedValue({ count: 1 });
+    expect((await resend(jsonRequest({}), { params: Promise.resolve({ id: invite.id }) })).status).toBe(200);
+    expect(invitationMock.updateMany).toHaveBeenCalledWith({
+      where: { id: invite.id, status: "PENDING", token: "existing-token" },
+      data: { expiresAt: expect.any(Date) },
+    });
   });
 });

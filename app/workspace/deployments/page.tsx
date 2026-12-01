@@ -1,9 +1,15 @@
+import { getSessionUser } from "@/lib/api-auth";
 import { prisma } from "@/lib/prisma";
 import DeploymentList from "./components/DeploymentList";
 
 export const dynamic = "force-dynamic";
 
 export default async function DeploymentsPage() {
+  const actor = await getSessionUser();
+  if (actor?.role !== "ADMIN") {
+    return <p role="alert" className="qm-empty m-5">Only system administrators can view or queue deployments.</p>;
+  }
+
   const deployments = await prisma.deploymentLog.findMany({
     orderBy: { createdAt: "desc" },
     take: 20,

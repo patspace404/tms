@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { generateInviteEmailHtml } from "@/lib/email-templates";
 import { sendEmail } from "@/lib/mailer";
-import { v4 as uuidv4 } from "uuid";
 import { getSessionUser, unauthorized, forbidden } from "@/lib/api-auth";
 import { canManageUsers } from "@/lib/permissions";
 
@@ -27,30 +26,22 @@ export async function POST(
       );
     }
 
-    const token = uuidv4();
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 7);
-
-    const updatedInvite = await prisma.invitation.update({
-      where: { id },
-      data: {
-        token,
-        expiresAt,
-      },
-    });
+    if (existingInvite.status !== "PENDING") {
+      return NextResponse.json({ error: "This invitation is no longer pending" }, { status: 409 });
+    }
 
     const protocol = process.env.NODE_ENV === "production" ? "https" : "http";
     const host = req.headers.get("host");
     const baseUrl = process.env.NEXTAUTH_URL || `${protocol}://${host}`;
-    const inviteLink = `${baseUrl}/invite/accept?token=${updatedInvite.token}`;
+    const inviteLink = `${baseUrl}/invite/accept?token=${existingInvite.token}`;
 
     const emailResult = await sendEmail({
-      to: updatedInvite.email,
+      to: existingInvite.email,
       subject: `Reminder: You have been invited to join the TESSA workspace`,
       html: generateInviteEmailHtml({
         title: "Reminder: You've been invited! 🚀",
-        greeting: `${updatedInvite.firstName} ${updatedInvite.lastName}`,
-        roleText: updatedInvite.roleTitle || "Member",
+        greeting: `${existingInvite.firstName} ${existingInvite.lastName}`,
+        roleText: existingInvite.roleTitle || "Member",
         inviteLink: inviteLink,
         projectName: "TESSA Workspace",
       }),
@@ -63,7 +54,17 @@ export async function POST(
       );
     }
 
-    return NextResponse.json({ success: true, invitation: updatedInvite });
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 7);
+    const updated = await prisma.invitation.updateMany({
+      where: { id, token: existingInvite.token, status: "PENDING" },
+      data: { expiresAt },
+    });
+    if (!updated.count) {
+      return NextResponse.json({ error: "The invitation changed while the email was being sent" }, { status: 409 });
+    }
+
+    return NextResponse.json({ success: true, invitation: { ...existingInvite, expiresAt } });
   } catch (error) {
     console.error("Failed to resend invitation:", error);
     return NextResponse.json(

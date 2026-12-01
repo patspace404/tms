@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { canManageWorkspace } from "@/lib/permissions";
+import { canManageUsers, canManageWorkspace } from "@/lib/permissions";
 import UsersTable from "@/components/workspace/UsersTable";
 import { initialsOf } from "@/lib/initials";
 
@@ -38,6 +38,7 @@ export default async function WorkspaceUsersPage() {
 
   const currentUser = dbUsers.find((u) => u.id === currentUserId) || null;
   const isAdmin = canManageWorkspace(currentUser);
+  const canInvite = canManageUsers(currentUser);
 
   const roles = await prisma.workspaceRole.findMany({
     select: { id: true, title: true },
@@ -51,21 +52,21 @@ export default async function WorkspaceUsersPage() {
     initials: getInitials(user.name || user.email.split("@")[0]),
     avatarBg: avatarColor(user.name || user.email.split("@")[0]),
     isActive: user.isActive,
-    isSysAdmin: user.role === "ADMIN",
-    role: user.workspaceRole?.title || "Member",
+    role: user.role === "ADMIN" ? "System administrator" : user.workspaceRole?.title || "Member",
     roleId: user.workspaceRoleId,
     lastAction: user.lastSeenAt
       ? new Date(user.lastSeenAt).toLocaleDateString("en-GB", {
           day: "2-digit",
           month: "short",
           year: "numeric",
+          timeZone: "Asia/Bangkok",
         })
       : "Never",
   }));
 
   return (
     <div className="w-full max-w-[1180px] mx-auto p-[20px_22px]">
-      <UsersTable users={users} roles={roles} isAdmin={isAdmin} />
+      <UsersTable users={users} roles={roles} isAdmin={isAdmin} canInvite={canInvite} />
     </div>
   );
 }

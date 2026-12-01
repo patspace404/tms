@@ -5,6 +5,22 @@ import { canManageWorkspace } from "@/lib/permissions";
 
 const DEFAULT_WORKSPACE_NAME = "QMaster Workspace";
 
+export async function GET() {
+  const actor = await getSessionUser();
+  if (!actor) return unauthorized();
+
+  try {
+    const logo = await prisma.workspaceSetting.findUnique({
+      where: { key: "WORKSPACE_LOGO_URL" },
+      select: { value: true },
+    });
+    return NextResponse.json({ logoUrl: logo?.value ?? "" });
+  } catch (error) {
+    console.error("Failed to load workspace branding:", error);
+    return NextResponse.json({ error: "Failed to load workspace branding" }, { status: 500 });
+  }
+}
+
 // Destructively delete the workspace's content: removes every Project (which
 // cascades to its suites/cases/runs/results/etc). Users and roles are preserved.
 // Gated by: an authenticated session, the `ws-update`/`workspace-manage`

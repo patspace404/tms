@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useMemo } from "react";
-import { Search, ChevronDown, MoreHorizontal } from "lucide-react";
+import { Search, ChevronDown } from "lucide-react";
 import UserActionMenu from "@/components/workspace/UserActionMenu";
 import InviteMemberButton from "@/components/workspace/InviteMemberButton";
 
@@ -12,7 +12,6 @@ interface UserRow {
   initials: string;
   avatarBg: string;
   isActive: boolean;
-  isSysAdmin: boolean;
   role: string;
   roleId: string | null;
   lastAction: string;
@@ -24,10 +23,12 @@ export default function UsersTable({
   users,
   roles,
   isAdmin = false,
+  canInvite = isAdmin,
 }: {
   users: UserRow[];
   roles: { id: string; title: string }[];
   isAdmin?: boolean;
+  canInvite?: boolean;
 }) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<StatusFilter>("ALL");
@@ -71,7 +72,7 @@ export default function UsersTable({
 
   const getRoleStyle = (role: string) => {
     const r = role.toLowerCase();
-    if (r === "admin" || r === "sys") return { bg: "var(--primary-soft)", color: "var(--primary-text)" };
+    if (r === "admin" || r === "system administrator") return { bg: "var(--primary-soft)", color: "var(--primary-text)" };
     if (r === "test lead" || r === "lead") return { bg: "var(--info-soft-fill)", color: "var(--info)" };
     if (r === "engineer") return { bg: "var(--surface-2)", color: "var(--text-muted)" };
     return { bg: "var(--surface-2)", color: "var(--text-faint)" };
@@ -127,7 +128,7 @@ export default function UsersTable({
           )}
         </div>
 
-        {isAdmin && <InviteMemberButton />}
+        {canInvite && <InviteMemberButton />}
       </div>
 
       <div className="qm-card qm-table-scroll" role="region" aria-label="Workspace users" tabIndex={0}>
@@ -161,7 +162,6 @@ export default function UsersTable({
                     style={{ background: roleStyle.bg, color: roleStyle.color }}
                   >
                     {u.role}
-                    {u.isSysAdmin && <span className="text-[9px] uppercase opacity-60 ml-1">Sys</span>}
                   </span>
                 </div>
 
@@ -182,9 +182,7 @@ export default function UsersTable({
                       currentRoleId={u.roleId}
                       roles={roles}
                     />
-                  ) : (
-                    <MoreHorizontal size={18} aria-hidden="true" />
-                  )}
+                  ) : null}
                 </div>
               </div>
             );
@@ -199,7 +197,7 @@ export default function UsersTable({
       </div>
       
       <div className="flex items-center justify-between mt-[14px]">
-        <span className="text-[12px] text-text-faint">{filtered.length} members · {users.filter(u => u.isActive).length} active</span>
+        <span className="text-[12px] text-text-faint">{filtered.length} {filtered.length === 1 ? "member" : "members"} · {filtered.filter(u => u.isActive).length} active</span>
       </div>
     </>
   );

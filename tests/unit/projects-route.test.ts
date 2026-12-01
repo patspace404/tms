@@ -51,6 +51,11 @@ describe("projects API route", () => {
     expect(projectMock.create).not.toHaveBeenCalled();
   });
 
+  it("rejects a code that becomes empty after normalization", async () => {
+    expect((await POST(jsonRequest({ name: "Checkout", code: "---" }))).status).toBe(400);
+    expect(projectMock.create).not.toHaveBeenCalled();
+  });
+
   it("normalizes the project code before creating a project", async () => {
     projectMock.findUnique.mockResolvedValue(null);
     projectMock.create.mockResolvedValue({

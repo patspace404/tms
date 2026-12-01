@@ -20,6 +20,7 @@ export default function WorkspaceSettingsPage() {
   const router = useRouter();
   const [config, setConfig] = useState<any>({});
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
@@ -42,7 +43,12 @@ export default function WorkspaceSettingsPage() {
 
   useEffect(() => {
     fetch("/api/workspace/settings")
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(res.status === 403 ? "Your role cannot manage workspace settings." : "Could not load workspace settings.");
+        }
+        return res.json();
+      })
       .then((data) => {
         setConfig(data);
         if (data.WORKSPACE_NAME) setWorkspaceName(data.WORKSPACE_NAME);
@@ -57,7 +63,7 @@ export default function WorkspaceSettingsPage() {
         setLoading(false);
       })
       .catch((err) => {
-        console.error(err);
+        setLoadError(err instanceof Error ? err.message : "Could not load workspace settings.");
         setLoading(false);
       });
   }, []);
@@ -169,6 +175,8 @@ export default function WorkspaceSettingsPage() {
       </div>
     );
   }
+
+  if (loadError) return <p role="alert" className="qm-empty m-5">{loadError}</p>;
 
   return (
     <div className="qm-content max-w-[1080px] pb-16">

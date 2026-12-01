@@ -29,7 +29,7 @@ function timeAgo(dateString: string) {
   return "just now";
 }
 
-interface ProjectData {
+export interface ProjectData {
   id: string;
   name: string;
   code: string;
@@ -39,7 +39,7 @@ interface ProjectData {
   testRunsCount: number;
   milestonesCount: number;
   teamMembers: number;
-  automationPercent: number;
+  automationPercent: number | null;
   latestRunPassRate: number | null;
   isArchived: boolean;
   updatedAt: string;
@@ -86,7 +86,8 @@ function Health({ value }: { value: number | null }) {
   return <span className={`${tone} inline-flex rounded-md px-2 py-[3px] text-[12px] font-semibold tabular-nums`}>{Math.round(value)}%</span>;
 }
 
-function Automation({ value }: { value: number }) {
+function Automation({ value }: { value: number | null }) {
+  if (value === null) return <span className="text-text-faint" aria-label="No test cases">—</span>;
   return (
     <div className="flex min-w-[78px] items-center gap-2">
       <progress aria-label="Automation coverage" className="qm-progress min-w-[36px] flex-1" max={100} value={value} />

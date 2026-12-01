@@ -47,10 +47,10 @@ export function TopNav() {
   // Pull the custom workspace logo (if any) once on mount, and update live when
   // the settings page reports a change.
   useEffect(() => {
-    fetch("/api/workspace/settings")
-      .then((res) => res.json())
+    fetch("/api/workspace")
+      .then((res) => res.ok ? res.json() : null)
       .then((data) => {
-        if (data?.WORKSPACE_LOGO_URL) setLogoUrl(data.WORKSPACE_LOGO_URL);
+        if (typeof data?.logoUrl === "string") setLogoUrl(data.logoUrl);
       })
       .catch(() => {});
 

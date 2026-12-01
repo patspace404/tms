@@ -23,10 +23,12 @@ import {
   TriangleAlert,
   Rocket,
   TrendingDown,
-  Workflow,
   XCircle,
   Zap,
 } from "lucide-react";
+import { CronExpressionParser } from "cron-parser";
+import { dashboardCalendarDays, dashboardDateKey, openIssueStatusFilter } from "@/lib/dashboard-data";
+import { formatThaiTime } from "@/lib/utils";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { DashboardFilters } from "./DashboardFilters";
@@ -35,28 +37,6 @@ import { DashboardEmpty, ExecutionBreakdown, MetricCard, PanelHeading, TrendChar
 import styles from "./dashboard.module.css";
 
 export const dynamic = "force-dynamic";
-
-type ProjectRow = {
-  rank: number;
-  code: string;
-  name: string;
-  abbr: string;
-  cases: number;
-  suites: number;
-  health: number;
-  healthBg: string;
-  healthColor: string;
-  auto: number;
-  autow: string;
-  activeRuns: number;
-  totalRuns: number;
-  lastActivity: string;
-  actDot: string;
-  spark: string;
-  sparkColor: string;
-  iconBg: string;
-  iconColor: string;
-};
 
 type HeatRow = {
   name: string;
@@ -70,7 +50,7 @@ type RiskItem = {
   metricColor: string;
   projBg: string;
   projColor: string;
-  href: string;
+  href: string | null;
 };
 
 type WorkItem = {
@@ -98,35 +78,12 @@ type ScheduleItem = {
   name: string;
   proj: string;
   cron: string;
-  when: string;
+  next: Date | null;
+  href: string;
   icon: ComponentType<{ size?: number; className?: string }>;
 };
 
-const sparkFn = (values: number[]) => {
-  const safe = values.length > 1 ? values : [values[0] || 0, values[0] || 0];
-  const width = 78;
-  const height = 26;
-  const min = Math.min(...safe);
-  const max = Math.max(...safe);
-  const spread = max - min || 1;
-  return safe
-    .map((value, index) => {
-      const x = (index * (width / (safe.length - 1))).toFixed(1);
-      const y = (height - 2 - ((value - min) / spread) * (height - 4)).toFixed(1);
-      return `${x},${y}`;
-    })
-    .join(" ");
-};
-
 const formatPct = (value: number) => `${Math.round(value)}%`;
-const formatDelta = (value: number, unit = "") => `${value >= 0 ? "+" : ""}${unit === "pts" ? value.toFixed(1) : Math.round(value)}${unit ? ` ${unit}` : ""}`;
-const dateKey = (date: Date) => date.toISOString().slice(0, 10);
-const daysAgo = (days: number) => {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() - days);
-  return d;
-};
 const formatAge = (date?: Date | null) => {
   if (!date) return "No activity";
   const diff = Date.now() - date.getTime();
@@ -136,13 +93,6 @@ const formatAge = (date?: Date | null) => {
   if (hours < 24) return `${hours} h ago`;
   return `${Math.round(hours / 24)} d ago`;
 };
-
-const healthTone = (h: number) =>
-  h >= 90
-    ? ["var(--success-soft)", "var(--success)"]
-    : h >= 75
-      ? ["var(--warning-soft)", "var(--warning)"]
-      : ["var(--danger-soft)", "var(--danger)"];
 
 const projectBadgeTone = (code: string): [string, string] => {
   const tones: Array<[string, string]> = [
@@ -163,13 +113,6 @@ const heatColor = (rate: number | null) => {
   if (rate < 90) return "var(--heat-2)";
   if (rate < 97) return "var(--heat-3)";
   return "var(--heat-4)";
-};
-
-const statusMeta = (status: string) => {
-  if (status === "FAILED") return { icon: XCircle, color: "var(--danger)" };
-  if (status === "BLOCKED") return { icon: MinusCircle, color: "var(--warning)" };
-  if (status === "PASSED") return { icon: CheckCircle2, color: "var(--success)" };
-  return { icon: Circle, color: "var(--skip)" };
 };
 
 const priorityMeta = (priority?: string | null) => {
@@ -195,8 +138,9 @@ export default async function GlobalDashboardPage({
     ? Number(resolvedSearchParams.timeframe)
     : 30;
   const now = new Date();
-  const currentStart = daysAgo(timeframe);
-  const previousStart = daysAgo(timeframe * 2);
+  const dayDates = dashboardCalendarDays(now, timeframe);
+  const currentStart = dayDates[0];
+  const dayKeys = dayDates.map(dashboardDateKey);
 
   const session = await getServerSession(authOptions);
   const userId = (session?.user as { id?: string } | undefined)?.id;
@@ -208,24 +152,19 @@ export default async function GlobalDashboardPage({
   const selectedProject = allProjectsForFilter.some((project) => project.code === resolvedSearchParams.project)
     ? resolvedSearchParams.project || ""
     : "";
-  const selectedProjectWhere = selectedProject ? { code: selectedProject } : {};
-  const resultProjectWhere = selectedProject ? { testRun: { project: { code: selectedProject } } } : {};
-  const runProjectWhere = selectedProject ? { project: { code: selectedProject } } : {};
-  const issueProjectWhere = selectedProject ? { project: { code: selectedProject } } : {};
-  const auditProjectWhere = selectedProject ? { project: { code: selectedProject } } : {};
-  const scheduleProjectWhere = selectedProject ? { project: { code: selectedProject } } : {};
+  const projectScope = { isArchived: false, ...(selectedProject ? { code: selectedProject } : {}) };
+  const runScope = { project: projectScope };
 
-  const [projectData, currentResults, previousResults, pendingCaseRows, currentRuns, previousRuns, linkedIssues, auditLogs, schedulesData, myPending] = await Promise.all([
+  const [projectData, currentResults, pendingCaseRows, linkedIssues, auditLogs, schedulesData, myPending] = await Promise.all([
     prisma.project.findMany({
-      where: { isArchived: false, ...selectedProjectWhere },
+      where: projectScope,
       orderBy: { updatedAt: "desc" },
       include: {
-        _count: { select: { suites: true, testCases: true, testRuns: true } },
-        testCases: { select: { id: true, automationStatus: true, suiteId: true, priority: true, title: true } },
+        testCases: { where: { deletedAt: null }, select: { automationStatus: true } },
         testRuns: {
           orderBy: { createdAt: "desc" },
           take: 12,
-          include: { results: { select: { status: true } } },
+          select: { title: true, createdAt: true, results: { select: { status: true } } },
         },
       },
     }),
@@ -234,17 +173,13 @@ export default async function GlobalDashboardPage({
     // heatmap, the riskiest cases — and a case marked invalid says the test was
     // written wrong, so counting it as a non-pass would blame the build for it.
     prisma.testRunResult.findMany({
-      where: { updatedAt: { gte: currentStart, lte: now }, status: { notIn: ["IN_PROGRESS", "INVALID"] }, ...resultProjectWhere },
+      where: { updatedAt: { gte: currentStart, lte: now }, status: { notIn: ["IN_PROGRESS", "INVALID"] }, testRun: runScope },
       select: {
         status: true,
         updatedAt: true,
-        testRun: { select: { id: true, title: true, createdAt: true, project: { select: { code: true, name: true } } } },
-        testCase: { select: { id: true, title: true, priority: true, suite: { select: { title: true } } } },
+        testRun: { select: { project: { select: { code: true } } } },
+        testCase: { select: { id: true, title: true, deletedAt: true } },
       },
-    }),
-    prisma.testRunResult.findMany({
-      where: { updatedAt: { gte: previousStart, lt: currentStart }, status: { notIn: ["IN_PROGRESS", "INVALID"] }, ...resultProjectWhere },
-      select: { status: true },
     }),
     // What is left to run, counted in test cases.
     //
@@ -257,40 +192,29 @@ export default async function GlobalDashboardPage({
     // aborted is not waiting for anyone; nobody is going back to it, and
     // listing it as outstanding work means the number never comes down.
     prisma.testRunResult.findMany({
-      where: { status: "IN_PROGRESS", testRun: { status: "ACTIVE", ...runProjectWhere } },
+      where: { status: "IN_PROGRESS", testRun: { status: "ACTIVE", ...runScope }, testCase: { deletedAt: null } },
       select: { caseId: true, testRun: { select: { projectId: true } } },
       distinct: ["caseId"],
     }),
-    prisma.testRun.findMany({
-      where: { createdAt: { gte: currentStart, lte: now }, ...runProjectWhere },
-      select: { id: true, title: true, status: true, createdAt: true, project: { select: { code: true, name: true } }, results: { select: { status: true } } },
-      orderBy: { createdAt: "desc" },
-    }),
-    prisma.testRun.findMany({
-      where: { createdAt: { gte: previousStart, lt: currentStart }, ...runProjectWhere },
-      select: { id: true },
-    }),
     prisma.linkedIssue.findMany({
-      where: issueProjectWhere,
+      where: { project: projectScope, ...openIssueStatusFilter },
       orderBy: { createdAt: "desc" },
-      take: 24,
-      select: { id: true, key: true, summary: true, severity: true, status: true, url: true, project: { select: { code: true } } },
+      take: 4,
+      select: { id: true, key: true, summary: true, severity: true, caseId: true, url: true, project: { select: { code: true } } },
     }),
     prisma.auditLog.findMany({
-      where: auditProjectWhere,
+      where: { project: projectScope, createdAt: { gte: currentStart, lte: now } },
       orderBy: { createdAt: "desc" },
       take: 5,
       include: { user: { select: { name: true, email: true } }, project: { select: { code: true, name: true } } },
     }),
     prisma.pipelineSchedule.findMany({
-      where: { isActive: true, ...scheduleProjectWhere },
-      orderBy: { createdAt: "desc" },
-      take: 4,
+      where: { isActive: true, project: projectScope },
       include: { project: { select: { code: true, name: true } } },
     }),
     userId
       ? prisma.testRunResult.findMany({
-          where: { assigneeId: userId, status: "IN_PROGRESS", testRun: { status: "ACTIVE", ...runProjectWhere } },
+          where: { assigneeId: userId, status: "IN_PROGRESS", testRun: { status: "ACTIVE", ...runScope }, testCase: { deletedAt: null } },
           take: 4,
           include: {
             testRun: { select: { id: true, title: true, project: { select: { code: true, name: true } } } },
@@ -300,30 +224,17 @@ export default async function GlobalDashboardPage({
       : Promise.resolve([]),
   ]);
 
-  const totalCases = projectData.reduce((sum, project) => sum + project._count.testCases, 0);
-  const totalRuns = projectData.reduce((sum, project) => sum + project._count.testRuns, 0);
+  const totalCases = projectData.reduce((sum, project) => sum + project.testCases.length, 0);
   const totalAutomated = projectData.reduce(
     (sum, project) => sum + project.testCases.filter((testCase) => testCase.automationStatus === "AUTOMATED").length,
     0,
   );
-  const currentExecuted = currentResults.length;
-  const currentPassed = currentResults.filter((result) => result.status === "PASSED").length;
-  const previousExecuted = previousResults.length;
-  const previousPassed = previousResults.filter((result) => result.status === "PASSED").length;
-  const passRate = currentExecuted ? (currentPassed / currentExecuted) * 100 : 0;
-  const previousPassRate = previousExecuted ? (previousPassed / previousExecuted) * 100 : 0;
   const automationRate = totalCases ? (totalAutomated / totalCases) * 100 : 0;
 
-  const projectResultMap = new Map<string, { passed: number; total: number }>();
   const projectDailyMap = new Map<string, Map<string, { passed: number; total: number }>>();
   for (const result of currentResults) {
     const code = result.testRun.project.code;
-    const current = projectResultMap.get(code) || { passed: 0, total: 0 };
-    current.total += 1;
-    if (result.status === "PASSED") current.passed += 1;
-    projectResultMap.set(code, current);
-
-    const day = dateKey(result.updatedAt);
+    const day = dashboardDateKey(result.updatedAt);
     const days = projectDailyMap.get(code) || new Map<string, { passed: number; total: number }>();
     const dayValue = days.get(day) || { passed: 0, total: 0 };
     dayValue.total += 1;
@@ -332,52 +243,12 @@ export default async function GlobalDashboardPage({
     projectDailyMap.set(code, days);
   }
 
-  const projects = projectData
-    .map((project) => {
-      const resultStats = projectResultMap.get(project.code);
-      const health = resultStats?.total ? Math.round((resultStats.passed / resultStats.total) * 100) : 0;
-      const automated = project.testCases.filter((testCase) => testCase.automationStatus === "AUTOMATED").length;
-      const auto = project.testCases.length ? Math.round((automated / project.testCases.length) * 100) : 0;
-      const activeRuns = project.testRuns.filter((run) => run.status === "ACTIVE").length;
-      const latestRun = project.testRuns[0];
-      const recentHealth = project.testRuns.slice(0, 7).reverse().map((run) => {
-        // Same rule as everywhere else — see lib/run-stats.ts.
-        const { decided, passRate } = runStats(run.results);
-        return decided ? passRate : health;
-      });
-      const [healthBg, healthColor] = healthTone(health);
-      const [iconBg, iconColor] = projectBadgeTone(project.code);
-      return {
-        code: project.code,
-        name: project.name,
-        abbr: project.code.slice(0, 2).toUpperCase(),
-        cases: project._count.testCases,
-        suites: project._count.suites,
-        health,
-        healthBg,
-        healthColor,
-        auto,
-        autow: `${auto}%`,
-        activeRuns,
-        totalRuns: project._count.testRuns,
-        lastActivity: formatAge(latestRun?.createdAt),
-        actDot: latestRun && latestRun.createdAt >= daysAgo(2) ? "var(--success)" : "var(--text-faint)",
-        spark: sparkFn(recentHealth.length ? recentHealth : [health, health]),
-        sparkColor: recentHealth.at(-1)! >= recentHealth[0] ? "var(--success)" : "var(--danger)",
-        iconBg,
-        iconColor,
-      };
-    })
-    .sort((a, b) => b.health - a.health || b.cases - a.cases)
-    .map((project, index) => ({ ...project, rank: index + 1 }));
-
   const pendingByProject = new Map<string, number>();
   for (const row of pendingCaseRows) {
     const id = row.testRun.projectId;
     pendingByProject.set(id, (pendingByProject.get(id) ?? 0) + 1);
   }
   const pendingCases = pendingCaseRows.length;
-  const totalCasesInScope = projectData.reduce((sum, project) => sum + project.testCases.length, 0);
 
   /**
    * What each project looks like across the runs this page already holds.
@@ -424,18 +295,18 @@ export default async function GlobalDashboardPage({
           tone: "bad",
           title: `${row.name} · ${row.untested.toLocaleString()} of ${row.cases.toLocaleString()} cases still to run`,
           detail: `They are waiting in runs that are still open.` +
-            (row.failed || row.blocked ? ` Of what has been judged, ${row.failed} failed and ${row.blocked} are blocked.` : ""),
-          href: `/projects/${row.code}/repository`,
-          cta: "Open repository",
+            (row.failed || row.blocked ? ` Recent runs have ${row.failed} failed and ${row.blocked} blocked results.` : ""),
+          href: `/projects/${row.code}/runs`,
+          cta: "Review runs",
         });
       }
       if (row.invalid > 0) {
         items.push({
           tone: "warn",
-          title: `${row.name} · ${row.invalid} test ${row.invalid === 1 ? "case" : "cases"} marked invalid`,
-          detail: "These cases do not match their acceptance criteria and need rewriting. They are left out of the pass rate.",
-          href: `/projects/${row.code}/repository`,
-          cta: "Review cases",
+          title: `${row.name} · ${row.invalid} ${row.invalid === 1 ? "result" : "results"} marked invalid`,
+          detail: "Invalid results are excluded from the pass rate.",
+          href: `/projects/${row.code}/runs`,
+          cta: "Review runs",
         });
       }
       return items;
@@ -471,8 +342,7 @@ export default async function GlobalDashboardPage({
     .sort((a, b) => a.when.getTime() - b.when.getTime())
     .slice(-40);
 
-  const dayKeys = Array.from({ length: timeframe }, (_, index) => dateKey(daysAgo(timeframe - 1 - index)));
-  const heat: HeatRow[] = projects.map((project) => {
+  const heat: HeatRow[] = projectData.map((project) => {
     const daily = projectDailyMap.get(project.code);
     return {
       name: project.name,
@@ -486,17 +356,18 @@ export default async function GlobalDashboardPage({
 
   const caseRiskMap = new Map<string, { title: string; proj: string; failed: number; total: number }>();
   for (const result of currentResults) {
+    if (result.testCase.deletedAt) continue;
     const key = result.testCase.id;
     const item = caseRiskMap.get(key) || { title: result.testCase.title, proj: result.testRun.project.code, failed: 0, total: 0 };
     item.total += 1;
-    if (result.status === "FAILED" || result.status === "BLOCKED") item.failed += 1;
+    if (result.status === "FAILED") item.failed += 1;
     caseRiskMap.set(key, item);
   }
-  const topFailing = [...caseRiskMap.values()]
-    .filter((item) => item.failed > 0)
-    .sort((a, b) => b.failed / b.total - a.failed / a.total)
+  const topFailing = [...caseRiskMap.entries()]
+    .filter(([, item]) => item.failed > 0)
+    .sort(([, a], [, b]) => b.failed / b.total - a.failed / a.total)
     .slice(0, 4)
-    .map<RiskItem>((item) => {
+    .map<RiskItem>(([id, item]) => {
       const [projBg, projColor] = projectBadgeTone(item.proj);
       return {
         proj: item.proj,
@@ -505,13 +376,10 @@ export default async function GlobalDashboardPage({
         metricColor: "var(--danger)",
         projBg,
         projColor,
-        href: `/projects/${item.proj}/repository`,
+        href: `/projects/${item.proj}/repository?case=${encodeURIComponent(id)}`,
       };
     });
-  const openDefects = linkedIssues
-    .filter((issue) => !issue.status || !/closed|done|resolved|fixed/i.test(issue.status))
-    .slice(0, 4)
-    .map<RiskItem>((issue) => {
+  const openDefects = linkedIssues.map<RiskItem>((issue) => {
       const [projBg, projColor] = projectBadgeTone(issue.project.code);
       return {
         proj: issue.project.code,
@@ -520,7 +388,7 @@ export default async function GlobalDashboardPage({
         metricColor: issue.severity === "P1" || issue.severity === "BLOCKER" ? "var(--danger)" : "var(--warning)",
         projBg,
         projColor,
-        href: issue.url || `/dashboards`,
+        href: /^https?:\/\//i.test(issue.url) ? issue.url : issue.caseId ? `/projects/${issue.project.code}/repository?case=${encodeURIComponent(issue.caseId)}` : null,
       };
     });
   const riskCards = [
@@ -552,13 +420,22 @@ export default async function GlobalDashboardPage({
     iconColor: entry.action.includes("DELETE") ? "var(--danger)" : "var(--primary-text)",
   }));
 
-  const schedules: ScheduleItem[] = schedulesData.map((schedule) => ({
-    name: schedule.title,
-    proj: schedule.project.name,
-    cron: schedule.cron,
-    when: "active",
-    icon: scheduleIcon(schedule.cron),
-  }));
+  const schedules = schedulesData.map<ScheduleItem>((schedule) => {
+    let next: Date | null = null;
+    try {
+      next = CronExpressionParser.parse(schedule.cron, { currentDate: now }).next().toDate();
+    } catch {
+      // Show invalid stored expressions in the list so an administrator can correct them.
+    }
+    return {
+      name: schedule.title,
+      proj: schedule.project.name,
+      cron: schedule.cron,
+      next,
+      href: `/projects/${schedule.project.code}/automation`,
+      icon: scheduleIcon(schedule.cron),
+    };
+  }).sort((a, b) => (a.next?.getTime() ?? Infinity) - (b.next?.getTime() ?? Infinity)).slice(0, 4);
 
   /**
    * The four figures, taken from the same results the table below is built
@@ -586,7 +463,7 @@ export default async function GlobalDashboardPage({
       series: trendRuns.map((run) => run.blocked) },
     { tone: "pending", label: "Not yet run", icon: Circle,
       value: nf.format(pendingCases),
-      note: `of ${nf.format(totalCasesInScope)} cases` },
+      note: `of ${nf.format(totalCases)} cases` },
   ] as const;
   const scopeName = selectedProject ? projectData[0]?.name || selectedProject : "All projects";
   const coverage = totalCases ? formatPct(automationRate) : "—";
@@ -608,14 +485,14 @@ export default async function GlobalDashboardPage({
       <div className={styles.analyticsGrid}>
         <section className={`${styles.panel} ${styles.trendPanel}`} aria-labelledby="dashboard-trend">
           <PanelHeading
-            id="dashboard-trend" title="Pass rate per run" description={scopeName} icon={Activity}
+            id="dashboard-trend" title="Pass rate per run" description={`${scopeName} · recent runs`} icon={Activity}
             aside={<span className={styles.pill}>{trendRuns.length} {trendRuns.length === 1 ? "run" : "runs"}</span>}
           />
           <TrendChart runs={trendRuns} />
         </section>
 
         <section className={`${styles.panel} ${styles.executionPanel}`} aria-labelledby="dashboard-execution">
-          <PanelHeading id="dashboard-execution" title="Execution breakdown" description="Results across recent runs" icon={PlayCircle} />
+          <PanelHeading id="dashboard-execution" title="Execution breakdown" description="Up to 12 latest runs per project" icon={PlayCircle} />
           <ExecutionBreakdown stats={pooled} />
         </section>
       </div>
@@ -717,7 +594,7 @@ export default async function GlobalDashboardPage({
                 </thead>
                 <tbody>
                   {heat.map((row, index) => (
-                    <tr key={projects[index].code}>
+                    <tr key={projectData[index].code}>
                       <th scope="row" title={row.name}>{row.name}</th>
                       {row.cells.map((cell, day) => (
                         <td key={dayKeys[day]} title={`${dayKeys[day]} · ${cell.rate === null ? "No results" : `${cell.rate}% pass`}`}>
@@ -749,21 +626,25 @@ export default async function GlobalDashboardPage({
         {riskCards.map((card, index) => (
           <section key={card.title} className={styles.panel} aria-labelledby={`dashboard-risk-${index}`}>
             <PanelHeading
-              id={`dashboard-risk-${index}`} title={card.title} description={scopeName} icon={card.icon}
+              id={`dashboard-risk-${index}`} title={card.title} description={index === 0 ? `Last ${timeframe} days` : scopeName} icon={card.icon}
               aside={<span className={styles.status} data-tone={index === 0 ? "failed" : "blocked"}>{card.badge}</span>}
             />
             {card.items.length ? (
               <ul className={styles.list}>
-                {card.items.map((item, itemIndex) => (
-                  <li key={itemIndex}>
-                    <Link href={item.href} className={styles.listRow}>
-                      <span className={styles.status} style={{ background: item.projBg, color: item.projColor }}>{item.proj}</span>
-                      <span className={styles.listBody}><strong>{item.title}</strong></span>
-                      <span className={styles.listMetric} style={{ color: item.metricColor }}>{item.metric}</span>
-                      <ChevronRight size={15} className={styles.listChevron} aria-hidden="true" />
-                    </Link>
-                  </li>
-                ))}
+                {card.items.map((item, itemIndex) => {
+                  const content = <>
+                    <span className={styles.status} style={{ background: item.projBg, color: item.projColor }}>{item.proj}</span>
+                    <span className={styles.listBody}><strong>{item.title}</strong></span>
+                    <span className={styles.listMetric} style={{ color: item.metricColor }}>{item.metric}</span>
+                  </>;
+                  return (
+                    <li key={itemIndex}>
+                      {item.href ? <Link href={item.href} className={styles.listRow}>
+                        {content}<ChevronRight size={15} className={styles.listChevron} aria-hidden="true" />
+                      </Link> : <div className={styles.listRow}>{content}</div>}
+                    </li>
+                  );
+                })}
               </ul>
             ) : <DashboardEmpty>No items to review.</DashboardEmpty>}
           </section>
@@ -793,7 +674,7 @@ export default async function GlobalDashboardPage({
         </section>
 
         <section className={styles.panel} aria-labelledby="dashboard-activity">
-          <PanelHeading id="dashboard-activity" title="Recent activity" icon={Activity} />
+          <PanelHeading id="dashboard-activity" title="Recent activity" description={`Last ${timeframe} days`} icon={Activity} />
           {activity.length ? (
             <ol className={styles.timeline}>
               {activity.map((item, index) => (
@@ -816,8 +697,11 @@ export default async function GlobalDashboardPage({
               {schedules.map((item, index) => (
                 <li className={styles.listRow} key={index}>
                   <span className={styles.listIcon}><item.icon size={16} /></span>
-                  <span className={styles.listBody}><strong>{item.name}</strong><small>{item.proj} · <code>{item.cron}</code></small></span>
-                  <span className={styles.status} data-tone="passed">{item.when}</span>
+                  <span className={styles.listBody}>
+                    <Link href={item.href}><strong>{item.name}</strong></Link>
+                    <small>{item.proj} · <code>{item.cron}</code></small>
+                    <small>{item.next ? <>Next <time dateTime={item.next.toISOString()}>{formatThaiTime(item.next)} (ICT)</time></> : "Invalid schedule"}</small>
+                  </span>
                 </li>
               ))}
             </ul>

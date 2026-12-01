@@ -5,7 +5,7 @@ import { runStats } from "@/lib/run-stats";
 import { AlertTriangle } from "lucide-react";
 
 import { CreateProjectModal } from "@/components/projects/CreateProjectModal";
-import { ProjectList } from "./ProjectList";
+import { ProjectList, type ProjectData } from "./ProjectList";
 
 export default async function ProjectsPage({
   searchParams,
@@ -15,7 +15,7 @@ export default async function ProjectsPage({
   const { create } = await searchParams;
   const isCreateModalOpen = create === "true";
 
-  let projectsWithLatestRuns: any[] = [];
+  let projectsWithLatestRuns: ProjectData[] = [];
   let dbError: string | null = null;
 
   try {
@@ -62,47 +62,37 @@ export default async function ProjectsPage({
           }
         });
 
-        // Divided by every result, so an untested or invalid case counted
-        // against the project exactly as a failure did. runStats is the one
-        // definition: passed over the cases that actually judged the build.
-        let passRate: number | null = null;
-        if (latestRun && latestRun.results.length > 0) {
-          passRate = runStats(latestRun.results).passRate;
-        }
-
-        // Automation calc
-        const totalCases = project._count.testCases;
-        const automatedCases = automatedCasesMap.get(project.id) || 0;
-        const automationPercent =
-          totalCases > 0 ? (automatedCases / totalCases) * 100 : 0;
+        const latestStats = runStats(latestRun?.results);
+        const testCasesCount = project._count.testCases;
+        const automatedCases = automatedCasesMap.get(project.id) ?? 0;
 
         return {
           id: project.id,
           name: project.name,
           code: project.code,
-          testCasesCount: project._count.testCases,
+          testCasesCount,
           suitesCount: project._count.suites,
           activeRunsCount: project.testRuns.length,
           testRunsCount: project._count.testRuns,
           milestonesCount: project._count.milestones,
           teamMembers: project._count.members,
-          automationPercent,
-          latestRunPassRate: passRate,
+          automationPercent: testCasesCount ? (automatedCases / testCasesCount) * 100 : null,
+          latestRunPassRate: latestStats.judged ? latestStats.passRate : null,
           isArchived: project.isArchived,
           updatedAt: project.updatedAt.toISOString(),
         };
       }),
     );
-  } catch (error: any) {
+  } catch (error) {
     console.error("Database Error:", error);
-    dbError = error.message || "Failed to fetch projects";
+    dbError = "Projects are temporarily unavailable. Reload this page to try again.";
   }
 
   return (
     <main className="flex-1 w-full bg-background overflow-y-auto transition-colors">
       <div className="qm-content">
         {dbError && (
-          <div className="mb-6 p-4 bg-danger-soft border border-danger/25 rounded-lg text-danger">
+          <div role="alert" className="mb-6 p-4 bg-danger-soft border border-danger/25 rounded-lg text-danger">
             <h3 className="font-bold flex items-center">
               <AlertTriangle className="mr-2 h-5 w-5" />
               Database Error
@@ -112,7 +102,7 @@ export default async function ProjectsPage({
         )}
 
         {/* Projects List Client Component */}
-        <ProjectList initialProjects={projectsWithLatestRuns} />
+        {!dbError && <ProjectList initialProjects={projectsWithLatestRuns} />}
       </div>
 
       {/* Modal is rendered here but only visible when isCreateModalOpen is true */}

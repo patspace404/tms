@@ -41,7 +41,7 @@ export async function POST(req: Request) {
       ? groupIds.filter((groupId) => typeof groupId === "string")
       : [];
 
-    if (!name || !code) {
+    if (typeof name !== "string" || !name.trim() || typeof code !== "string" || !code.trim()) {
       return NextResponse.json(
         { error: "Name and Code are required" },
         { status: 400 },
@@ -50,6 +50,9 @@ export async function POST(req: Request) {
 
     // Ensure code is uppercase and valid
     const formattedCode = code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!formattedCode) {
+      return NextResponse.json({ error: "Project code must contain a letter or number" }, { status: 400 });
+    }
 
     // Check if project with code already exists
     const existing = await prisma.project.findUnique({
@@ -108,7 +111,7 @@ export async function POST(req: Request) {
 
     const project = await prisma.project.create({
       data: {
-        name,
+        name: name.trim(),
         code: formattedCode,
         description,
         accessType,

@@ -10,9 +10,6 @@ const prismaMock = vi.hoisted(() => ({
     findMany: vi.fn(),
     count: vi.fn()
   },
-  testRun: {
-    findMany: vi.fn()
-  },
   linkedIssue: {
     findMany: vi.fn()
   },
@@ -119,30 +116,12 @@ function mockDashboardData() {
     }
   ];
 
-  // First testRunResult.findMany -> current results, second -> previous results.
-  // Three findMany calls in order: current window, previous window, then the
-  // distinct cases still waiting in runs that are still open.
   prismaMock.testRunResult.findMany
     .mockResolvedValueOnce(currentResults)
-    .mockResolvedValueOnce([])
     .mockResolvedValueOnce([
-      { caseId: "case-1", testRun: { projectId: "project-1" } },
-      { caseId: "case-2", testRun: { projectId: "project-1" } },
+      { caseId: "case-1", testRun: { projectId: "p1" } },
+      { caseId: "case-2", testRun: { projectId: "p1" } },
     ]);
-
-  // First testRun.findMany -> current runs, second -> previous runs.
-  prismaMock.testRun.findMany
-    .mockResolvedValueOnce([
-      {
-        id: "r1",
-        title: "Regression Run",
-        status: "COMPLETED",
-        createdAt: recentDate,
-        project: { code: "PAY", name: "Payments" },
-        results: [{ status: "PASSED" }, { status: "FAILED" }]
-      }
-    ])
-    .mockResolvedValueOnce([{ id: "r1" }]);
 
   prismaMock.linkedIssue.findMany.mockResolvedValue([
     {
@@ -181,7 +160,6 @@ function mockEmptyDashboardData() {
   getServerSessionMock.mockResolvedValue(null);
   prismaMock.project.findMany.mockResolvedValue([]);
   prismaMock.testRunResult.findMany.mockResolvedValue([]);
-  prismaMock.testRun.findMany.mockResolvedValue([]);
   prismaMock.linkedIssue.findMany.mockResolvedValue([]);
   prismaMock.auditLog.findMany.mockResolvedValue([]);
   prismaMock.pipelineSchedule.findMany.mockResolvedValue([]);
@@ -246,10 +224,34 @@ describe("GlobalDashboardPage", () => {
     expect(html).toContain("Payments");
     expect(html).toContain("Upcoming schedules");
     expect(html).toContain("Nightly smoke");
+    expect(html).toContain("/projects/PAY/automation");
+    expect(html).toContain("(ICT)");
     expect(html).toContain("Recent activity");
     expect(html).toContain("Alice");
-    expect(html).toContain("Payment test"); // top failing case
+    expect(html).toContain("Payment test");
+    expect(html).toContain("/projects/PAY/repository?case=tc2");
     expect(html).toContain("Payment fails on retry"); // open defect
+  });
+
+  it("applies the active-project scope and excludes deleted cases from pending work", async () => {
+    mockDashboardData();
+
+    await renderDashboard({ project: "PAY", timeframe: "7" });
+
+    expect(prismaMock.testRunResult.findMany).toHaveBeenNthCalledWith(2, expect.objectContaining({
+      where: {
+        status: "IN_PROGRESS",
+        testRun: { status: "ACTIVE", project: { isArchived: false, code: "PAY" } },
+        testCase: { deletedAt: null },
+      },
+      distinct: ["caseId"],
+    }));
+    expect(prismaMock.auditLog.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({
+        project: { isArchived: false, code: "PAY" },
+        createdAt: { gte: expect.any(Date), lte: expect.any(Date) },
+      }),
+    }));
   });
 
   it("renders empty dashboard states when no data exists", async () => {
