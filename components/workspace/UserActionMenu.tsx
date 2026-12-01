@@ -293,7 +293,7 @@ export default function UserActionMenu({
               }}
               className="w-full text-left px-4 py-2 text-sm text-text-main hover:bg-surface-hover flex items-center space-x-2"
             >
-              <Shield size={16} className="text-primary" />
+              <Shield size={16} className="text-primary-text" />
               <span>Edit Role</span>
             </button>
             <button

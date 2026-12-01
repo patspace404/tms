@@ -362,7 +362,7 @@ export default function EditRolePage() {
   if (isLoading) {
     return (
       <div className="w-full h-full flex items-center justify-center min-h-[500px]">
-        <Loader2 className="animate-spin text-primary" size={32} />
+        <Loader2 className="animate-spin text-primary-text" size={32} />
       </div>
     );
   }
@@ -379,9 +379,9 @@ export default function EditRolePage() {
         </Link>
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-primary-light flex items-center justify-center">
-            <Shield size={15} className="text-primary" />
+            <Shield size={15} className="text-primary-text" />
           </div>
-          <h1 className="text-xl font-bold text-text-main tracking-tight">
+          <h1 className="qm-page-title">
             Edit role
           </h1>
         </div>

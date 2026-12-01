@@ -48,7 +48,7 @@ export function DocsToc({ items }: { items: Item[] }) {
                   item.level === 3 ? "pl-[22px]" : "pl-[12px]"
                 } ${
                   active
-                    ? "-ml-px border-primary font-semibold text-primary"
+                    ? "-ml-px border-primary font-semibold text-primary-text"
                     : "-ml-px border-transparent text-text-muted hover:text-text-main"
                 }`}
               >

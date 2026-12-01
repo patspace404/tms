@@ -148,10 +148,10 @@ export default function MilestonesPage() {
   }
 
   return (
-    <div className="w-full max-w-[1000px] mx-auto p-[20px_22px] antialiased font-sans">
+    <div className="qm-content max-w-[1000px]">
       <div className="flex items-center gap-[12px] mb-[16px]">
         <div>
-          <div className="text-[19px] font-semibold tracking-[-0.015em] text-text-main">Milestones</div>
+          <h1 className="qm-page-title">Milestones</h1>
           <div className="text-[13px] text-text-muted mt-[2px]">Track quality goals against release dates</div>
         </div>
         <div className="flex-1" />
@@ -250,7 +250,7 @@ export default function MilestonesPage() {
       {isDrawerOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center pt-[60px]" style={{ background: "color(display-p3 0 0 0 / 0.4)" }} onClick={() => setIsDrawerOpen(false)}>
           <div 
-            className="w-[420px] bg-surface border border-border rounded-[15px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+            className="w-full max-w-[420px] bg-surface border border-border rounded-[15px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center gap-[10px] p-[18px_20px_0]">

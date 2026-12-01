@@ -227,13 +227,13 @@ export function BulkJiraImpactModal({
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-surface w-[1000px] max-h-[95vh] rounded-xl shadow-2xl overflow-hidden border border-border flex flex-col animate-in zoom-in-95 duration-200">
         <div className="px-6 py-4 border-b border-border flex justify-between items-center bg-primary-light shrink-0">
-          <div className="flex items-center space-x-2 text-primary">
+          <div className="flex items-center space-x-2 text-primary-text">
             <Sparkles size={20} />
             <h3 className="text-lg font-bold">Story-Level Impact Analysis</h3>
           </div>
           <button
             onClick={onClose}
-            className="text-primary hover:text-primary-hover transition-colors"
+            className="text-primary-text hover:text-primary-text transition-colors"
           >
             <X size={20} />
           </button>
@@ -251,7 +251,7 @@ export function BulkJiraImpactModal({
             <div className="space-y-6 flex-1 flex flex-col max-w-3xl mx-auto w-full">
               <div className="bg-surface p-6 rounded-xl border border-border">
                 <h4 className="text-sm font-bold text-text-main mb-4 flex items-center">
-                  <Ticket size={16} className="mr-2 text-primary" />
+                  <Ticket size={16} className="mr-2 text-primary-text" />
                   1. Fetch Jira Requirement
                 </h4>
                 <div className="flex space-x-3 mb-4">
@@ -290,7 +290,7 @@ export function BulkJiraImpactModal({
 
               <div className="bg-surface p-6 rounded-xl border border-border">
                 <h4 className="text-sm font-bold text-text-main mb-4 flex items-center">
-                  <Database size={16} className="mr-2 text-primary" />
+                  <Database size={16} className="mr-2 text-primary-text" />
                   2. Select Target Test Cases
                 </h4>
                 <div className="flex space-x-4 mb-4">
@@ -300,7 +300,7 @@ export function BulkJiraImpactModal({
                       name="targetMode"
                       checked={targetMode === "SUITE"}
                       onChange={() => setTargetMode("SUITE")}
-                      className="text-primary focus:ring-primary"
+                      className="text-primary-text focus:ring-primary"
                     />
                     <span className="text-sm font-medium text-text-main">
                       By Test Suite
@@ -312,7 +312,7 @@ export function BulkJiraImpactModal({
                       name="targetMode"
                       checked={targetMode === "JIRA_LINKED"}
                       onChange={() => setTargetMode("JIRA_LINKED")}
-                      className="text-primary focus:ring-primary"
+                      className="text-primary-text focus:ring-primary"
                     />
                     <span className="text-sm font-medium text-text-main">
                       By Linked Jira ID ({jiraTicketId || "Ticket"})
@@ -446,11 +446,11 @@ export function BulkJiraImpactModal({
                           </div>
                           <div className="flex-1">
                             <h4
-                              className={`font-bold leading-tight ${isSelected ? "text-primary" : "text-text-main"}`}
+                              className={`font-bold leading-tight ${isSelected ? "text-primary-text" : "text-text-main"}`}
                             >
                               {originalCase?.code}: {originalCase?.title}
                             </h4>
-                            <p className="text-xs text-primary mt-1 italic">
+                            <p className="text-xs text-primary-text mt-1 italic">
                               "{res.result.analysis}"
                             </p>
 

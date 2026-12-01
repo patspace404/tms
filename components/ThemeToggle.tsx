@@ -65,7 +65,7 @@ export function ThemeToggle({ isCollapsed }: { isCollapsed?: boolean }) {
           {isDark ? (
             <Moon size={16} className="text-white" />
           ) : (
-            <Sun size={16} className="text-primary" />
+            <Sun size={16} className="text-primary-text" />
           )}
         </span>
       )}

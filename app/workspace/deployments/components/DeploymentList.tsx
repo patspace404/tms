@@ -111,8 +111,8 @@ export default function DeploymentList({ initialDeployments }: { initialDeployme
         </Button>
       </div>
 
-      <div className="bg-surface border border-border rounded-[13px] shadow-sm overflow-hidden">
-        <div className="grid grid-cols-[1.4fr_120px_130px_100px_40px] gap-[12px] p-[10px_18px] text-[10px] font-semibold tracking-[0.05em] uppercase text-text-faint border-b border-border bg-surface-hover/30">
+      <div className="qm-card qm-table-scroll" role="region" aria-label="Deployments" tabIndex={0}>
+        <div className="grid min-w-[625px] grid-cols-[1.4fr_120px_130px_100px_40px] gap-[12px] p-[10px_18px] qm-table-heading border-b border-border bg-surface-hover/30">
           <div>Version</div>
           <div>Environment</div>
           <div>Date</div>
@@ -124,7 +124,7 @@ export default function DeploymentList({ initialDeployments }: { initialDeployme
           const st = getStatusStyle(d.status);
           const StatusIcon = st.icon;
           return (
-            <div key={d.id} className="grid grid-cols-[1.4fr_120px_130px_100px_40px] gap-[12px] p-[12px_18px] items-center border-b border-border last:border-0 hover:bg-surface-hover transition-colors">
+            <div key={d.id} className="grid min-w-[625px] grid-cols-[1.4fr_120px_130px_100px_40px] gap-[12px] p-[12px_18px] items-center border-b border-border last:border-0 hover:bg-surface-hover transition-colors">
               <div className="flex items-center gap-[11px] min-w-0">
                 <div className="w-[30px] h-[30px] rounded-[8px] bg-surface-2 flex items-center justify-center shrink-0">
                   <Rocket size={16} className="text-text-muted" />
@@ -164,7 +164,7 @@ export default function DeploymentList({ initialDeployments }: { initialDeployme
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center pt-[64px]" style={{ background: "color(display-p3 0 0 0 / 0.4)" }} onClick={() => setIsModalOpen(false)}>
           <div 
-            className="w-[410px] bg-surface border border-border rounded-[15px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+            className="w-full max-w-[410px] bg-surface border border-border rounded-[15px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center gap-[10px] p-[18px_20px_0]">

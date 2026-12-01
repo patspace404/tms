@@ -18,7 +18,7 @@ const TABS: { label: string; icon: LucideIcon; href: (c: string) => string }[] =
   { label: "Members", icon: Users, href: (c: string) => `/projects/${c}/settings/members` },
   { label: "Access control", icon: Shield, href: (c: string) => `/projects/${c}/settings/access-control` },
   { label: "Integrations", icon: Puzzle, href: (c: string) => `/projects/${c}/settings/integrations` },
-  { label: "Environments", icon: Server, href: (c: string) => `/projects/${c}/settings/environments` },
+  { label: "Environments", icon: Server, href: (c: string) => `/projects/${c}/environments` },
   { label: "Activity log", icon: History, href: (c: string) => `/projects/${c}/activity` },
 ];
 
@@ -32,18 +32,18 @@ export default function SettingsLayout({
   const code = params.code as string;
 
   return (
-    <div className="w-full max-w-[980px] mx-auto antialiased font-sans pb-20">
+    <div className="qm-content max-w-[1120px] pb-16">
       
-      <div className="flex items-center gap-[10px] p-[16px_22px]">
+      <div className="mb-4 flex flex-wrap items-center gap-2.5">
         <Settings size={21} className="text-text-faint" />
-        <span className="text-[18px] font-semibold tracking-[-0.01em] text-text-main">Project settings</span>
+        <h1 className="qm-page-title">Project settings</h1>
         <span className="text-[13px] text-text-faint">· {code}</span>
       </div>
 
-      <div className="grid grid-cols-[220px_1fr] gap-0 min-h-[600px] border-t border-border">
+      <div className="grid gap-0 min-w-0 overflow-hidden rounded-[14px] border border-border bg-surface/65 lg:grid-cols-[194px_minmax(0,1fr)]">
         
         {/* settings nav */}
-        <div className="border-r border-border p-[16px_12px] flex flex-col gap-[2px]">
+        <nav aria-label="Project settings sections" className="flex min-w-0 gap-1 overflow-x-auto border-b border-border bg-surface p-2 lg:flex-col lg:overflow-visible lg:border-r lg:border-b-0 lg:p-3">
           {TABS.map((tab) => {
             const href = tab.href(code);
             // Handle activity log differently since it's not strictly under /settings/
@@ -55,7 +55,8 @@ export default function SettingsLayout({
               <Link
                 key={tab.label}
                 href={href}
-                className={`flex items-center gap-[10px] p-[8px_11px] rounded-[9px] text-[13px] transition-colors ${
+                aria-current={active ? "page" : undefined}
+                className={`flex shrink-0 items-center gap-2 rounded-[9px] px-2.5 py-2 whitespace-nowrap text-[13px] transition-colors ${
                   active
                     ? "bg-primary-soft text-primary-text font-semibold"
                     : "bg-transparent text-text-muted font-medium hover:bg-surface-hover hover:text-text-main"
@@ -66,10 +67,10 @@ export default function SettingsLayout({
               </Link>
             );
           })}
-        </div>
+        </nav>
 
         {/* content */}
-        <div className="p-[24px_28px]">
+        <div className="min-w-0 p-3 sm:p-5">
           {children}
         </div>
 

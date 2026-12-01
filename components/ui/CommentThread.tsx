@@ -46,7 +46,7 @@ function timeAgo(d: string) {
 function renderBody(body: string) {
   return body.split(/(@[A-Za-z0-9._-]+)/g).map((part, i) =>
     part.startsWith("@") ? (
-      <span key={i} className="font-semibold text-primary">
+      <span key={i} className="font-semibold text-primary-text">
         {part}
       </span>
     ) : (

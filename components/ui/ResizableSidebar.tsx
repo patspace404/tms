@@ -54,7 +54,10 @@ export function ResizableSidebar({
   }, [handleMouseMove, handleMouseUp]);
 
   return (
-    <div className="relative shrink-0" style={{ width }}>
+    <div
+      className="relative w-full shrink-0 md:w-[var(--sidebar-width)]"
+      style={{ "--sidebar-width": `${width}px` } as React.CSSProperties}
+    >
       {children}
       <div
         onMouseDown={() => {
@@ -62,7 +65,7 @@ export function ResizableSidebar({
           document.body.style.cursor = "col-resize";
           document.body.style.userSelect = "none";
         }}
-        className="absolute top-0 right-0 h-full w-[5px] translate-x-1/2 cursor-col-resize z-10 group"
+        className="absolute top-0 right-0 h-full w-[5px] translate-x-1/2 cursor-col-resize z-10 group hidden md:block"
       >
         <div className="h-full w-[1px] mx-auto bg-transparent group-hover:bg-primary transition-colors" />
       </div>

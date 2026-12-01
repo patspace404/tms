@@ -244,7 +244,7 @@ export function AccessControlClient({
               onClick={() => saveAccessType("PUBLIC")}
             >
               <div className="w-[40px] h-[40px] rounded-[9px] bg-surface-2 flex items-center justify-center shrink-0">
-                <Globe size={20} className={accessType === 'PUBLIC' ? 'text-primary' : 'text-text-muted'} />
+                <Globe size={20} className={accessType === 'PUBLIC' ? 'text-primary-text' : 'text-text-muted'} />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-[14px] font-semibold text-text-main mb-[2px]">Public</div>
@@ -258,7 +258,7 @@ export function AccessControlClient({
               onClick={() => saveAccessType("PRIVATE")}
             >
               <div className="w-[40px] h-[40px] rounded-[9px] bg-surface-2 flex items-center justify-center shrink-0">
-                <Lock size={20} className={accessType === 'PRIVATE' ? 'text-primary' : 'text-text-muted'} />
+                <Lock size={20} className={accessType === 'PRIVATE' ? 'text-primary-text' : 'text-text-muted'} />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-[14px] font-semibold text-text-main mb-[2px]">Private</div>
@@ -303,7 +303,7 @@ export function AccessControlClient({
 
               <div className="bg-surface border border-border rounded-[13px] shadow-sm overflow-hidden">
                 {groupsLoading ? (
-                  <div className="p-8 flex justify-center text-primary"><Loader2 size={20} className="animate-spin" /></div>
+                  <div className="p-8 flex justify-center text-primary-text"><Loader2 size={20} className="animate-spin" /></div>
                 ) : filteredGroups.length === 0 ? (
                   <div className="p-8 text-center text-text-muted text-[13px]">No groups match your search.</div>
                 ) : (
@@ -414,7 +414,7 @@ export function AccessControlClient({
       {editOwnerOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center pt-[64px]" style={{ background: "color(display-p3 0 0 0 / 0.4)" }} onClick={() => setEditOwnerOpen(false)}>
           <div 
-            className="w-[440px] bg-surface border border-border rounded-[15px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+            className="w-full max-w-[440px] bg-surface border border-border rounded-[15px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-[10px] p-[18px_20px_0] mb-[16px]">
@@ -458,7 +458,7 @@ export function AccessControlClient({
                           <div className="text-[11px] text-text-faint truncate">{u.email}</div>
                         </div>
                         {isCurrent && (
-                          <Check size={18} className="text-primary" />
+                          <Check size={18} className="text-primary-text" />
                         )}
                       </div>
                     );

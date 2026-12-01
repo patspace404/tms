@@ -85,7 +85,7 @@ function AcceptInviteContent() {
         subtext="One moment while we check your invite link."
       >
         <div className="flex items-center justify-center py-10 text-text-muted">
-          <Loader2 className="mr-2 animate-spin text-primary" size={22} /> Validating link…
+          <Loader2 className="mr-2 animate-spin text-primary-text" size={22} /> Validating link…
         </div>
       </AuthShell>
     );
@@ -163,7 +163,7 @@ export default function AcceptInvitePage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-background">
-          <Loader2 size={32} className="animate-spin text-primary" />
+          <Loader2 size={32} className="animate-spin text-primary-text" />
         </div>
       }
     >

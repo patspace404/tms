@@ -256,7 +256,7 @@ export default function WorkspaceGroupsPage() {
           const members = g.memberList?.slice(0, 4) || [];
           
           return (
-            <div key={g.id} className="flex items-center gap-[16px] bg-surface border border-border rounded-[13px] p-[15px_18px] shadow-sm transition-shadow">
+            <div key={g.id} className="qm-card flex flex-wrap items-center gap-x-3 gap-y-2.5 p-4">
               <div
                 className="w-[38px] h-[38px] rounded-[10px] flex items-center justify-center shrink-0"
                 style={{ background: iconInfo.bg, color: iconInfo.color }}
@@ -264,7 +264,7 @@ export default function WorkspaceGroupsPage() {
                 <iconInfo.Icon size={20} />
               </div>
               
-              <div className="flex-1 min-w-0">
+              <div className="flex-[1_1_130px] min-w-0">
                 <div className="text-[14px] font-semibold text-text-main">{g.title}</div>
                 <div className="flex gap-[5px] mt-[5px] flex-wrap">
                   {projects.length > 0 ? (
@@ -330,7 +330,7 @@ export default function WorkspaceGroupsPage() {
       {drawerOpen && (
         <div className="fixed inset-0 z-50 flex justify-end" style={{ background: "color(display-p3 0 0 0 / 0.4)" }} onClick={() => setDrawerOpen(false)}>
           <div 
-            className="w-[380px] h-full bg-surface border-l border-border shadow-2xl flex flex-col animate-in slide-in-from-right duration-200"
+            className="w-full max-w-[380px] h-full bg-surface border-l border-border shadow-2xl flex flex-col animate-in slide-in-from-right duration-200"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center gap-[10px] p-[16px_18px] border-b border-border">

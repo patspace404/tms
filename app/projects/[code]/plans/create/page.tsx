@@ -139,10 +139,10 @@ export default function CreatePlanPage() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] bg-background items-center justify-center p-8">
+    <div className="flex min-h-full bg-background items-start justify-center p-3 sm:items-center sm:p-8">
       <div className="bg-surface rounded-[13px] shadow-[var(--shadow-float)] border border-border/80 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden transition-colors">
         <header className="flex items-center justify-between px-6 py-4 border-b border-border/80 shrink-0 bg-surface">
-          <h1 className="text-xl font-semibold text-text-main">
+          <h1 className="qm-page-title">
             Create test plan
           </h1>
           <button
@@ -158,7 +158,7 @@ export default function CreatePlanPage() {
           onSubmit={handleSubmit}
           className="flex flex-col flex-1 overflow-hidden"
         >
-          <div className="p-8 space-y-6 overflow-y-auto">
+          <div className="space-y-5 overflow-y-auto p-4 sm:p-7">
             {error && (
               <div className="p-4 bg-danger-soft text-danger-foreground flex items-center rounded-xl border border-danger/15">
                 <AlertCircle size={18} className="mr-2 shrink-0" />
@@ -213,7 +213,7 @@ export default function CreatePlanPage() {
                 onClick={() => setIsModalOpen(true)}
               >
                 <div>
-                  <div className="text-sm font-medium text-text-main group-hover:text-primary transition-colors">
+                  <div className="text-sm font-medium text-text-main group-hover:text-primary-text transition-colors">
                     Select test cases
                   </div>
                   <div className="text-xs text-text-muted mt-1">
@@ -222,7 +222,7 @@ export default function CreatePlanPage() {
                       : `${selectedIds.size} of ${cases.length} cases selected`}
                   </div>
                 </div>
-                <div className="px-3 py-1.5 bg-background border border-border text-text-main rounded-md text-sm font-medium group-hover:bg-primary/10 group-hover:text-primary group-hover:border-primary/20 transition-colors">
+                <div className="px-3 py-1.5 bg-background border border-border text-text-main rounded-md text-sm font-medium group-hover:bg-primary/10 group-hover:text-primary-text group-hover:border-primary/20 transition-colors">
                   Edit selection
                 </div>
               </button>
@@ -256,7 +256,7 @@ export default function CreatePlanPage() {
       {/* AI Smart Select Modal */}
       {isAiModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-surface w-[600px] rounded-[13px] shadow-[var(--shadow-float)] overflow-hidden border border-border/80 animate-in zoom-in-95 duration-200 transition-colors">
+          <div className="bg-surface w-full max-w-[600px] rounded-[13px] shadow-[var(--shadow-float)] overflow-hidden border border-border/80 animate-in zoom-in-95 duration-200 transition-colors">
             <div className="px-6 py-4 border-b border-border/80 flex justify-between items-center bg-background">
               <h3 className="text-lg font-bold text-text-main flex items-center">
                 <Sparkles size={20} className="mr-2 text-warning" /> AI Smart
@@ -294,7 +294,7 @@ export default function CreatePlanPage() {
               <Button
                 type="button"
                 variant="primary"
-                className="bg-warning hover:bg-warning text-white focus-visible:ring-warning/30"
+                className="bg-warning-action hover:bg-warning-action text-white focus-visible:ring-warning/30"
                 onClick={handleAISmartSelect}
                 loading={isAiLoading}
                 disabled={isAiLoading || !releaseNotes.trim()}

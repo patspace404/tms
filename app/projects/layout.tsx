@@ -6,9 +6,9 @@ export default function ProjectsLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col h-screen w-full overflow-hidden bg-background transition-colors">
+    <div className="flex flex-col h-dvh w-full overflow-hidden bg-background transition-colors">
       <TopNav />
-      <div className="flex-1 flex flex-col overflow-hidden w-full">
+      <div className="min-h-0 flex-1 flex flex-col overflow-hidden w-full">
         {children}
       </div>
     </div>

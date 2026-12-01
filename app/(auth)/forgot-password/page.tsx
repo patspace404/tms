@@ -65,7 +65,7 @@ export default function ForgotPasswordPage() {
               <button
                 type="button"
                 onClick={handleSubmit}
-                className="font-semibold text-primary transition-colors hover:text-primary-hover"
+                className="font-semibold text-primary-text transition-colors hover:text-primary-text"
               >
                 resend the link
               </button>

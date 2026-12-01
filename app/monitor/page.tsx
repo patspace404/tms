@@ -140,10 +140,10 @@ export default async function MonitorIndex() {
   const list = await boards();
 
   return (
-    <div className="mx-auto w-full max-w-[1180px] p-[22px]">
-      <header className="mb-[18px] flex flex-wrap items-end gap-3">
+    <main className="qm-content max-w-[1180px]">
+      <header className="qm-page-header">
         <div>
-          <h1 className="text-[21px] font-semibold tracking-[-0.015em]">Monitor</h1>
+          <h1 className="qm-page-title">Monitor</h1>
           <p className="mt-0.5 text-[13px] text-text-muted">
             คิวงานที่รอ QA verify และสุขภาพเทสเคสของแต่ละโปรเจกต์ อัปเดตอัตโนมัติทุก 15 นาที
           </p>
@@ -155,7 +155,7 @@ export default async function MonitorIndex() {
       </header>
 
       {list.length === 0 ? (
-        <div className="rounded-[12px] border border-dashed border-border p-8 text-center text-[13px] text-text-muted">
+        <div className="qm-empty">
           ยังไม่มีแดชบอร์ดในระบบ
         </div>
       ) : (
@@ -167,7 +167,7 @@ export default async function MonitorIndex() {
               <Link
                 key={slug}
                 href={`/monitor/${slug}`}
-                className="group rounded-[12px] border border-border bg-surface p-[18px] shadow-sm transition hover:bg-surface-hover"
+                className="qm-card group p-[18px] hover:border-primary/35 hover:shadow-md"
               >
                 <div className="flex items-baseline gap-2">
                   <span className="font-mono text-[11.5px] text-text-faint">
@@ -220,6 +220,6 @@ export default async function MonitorIndex() {
         ตัวเลขบนการ์ดมาจากไฟล์สรุปที่สร้างพร้อมแดชบอร์ด ถ้าขึ้น “ข้อมูลค้าง” แปลว่าตัวสร้างหยุดส่งข้อมูล —
         เปิดแดชบอร์ดแล้วกดดึงข้อมูลใหม่ได้เลย
       </p>
-    </div>
+    </main>
   );
 }

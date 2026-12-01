@@ -146,7 +146,7 @@ export default function WorkspaceInvitesPage() {
   }
 
   return (
-    <div className="w-full max-w-[1060px] mx-auto p-[20px_22px] antialiased font-sans">
+    <div className="qm-content max-w-[1060px]">
       <div className="flex items-center gap-[12px] mb-[16px]">
         <div className="text-[16px] font-semibold text-text-main">
           Pending invites <span className="text-text-faint font-normal">· {invites.length}</span>
@@ -158,8 +158,8 @@ export default function WorkspaceInvitesPage() {
         </Button>
       </div>
 
-      <div className="bg-surface border border-border rounded-[13px] shadow-sm overflow-hidden">
-        <div className="grid grid-cols-[2fr_1fr_120px_110px_80px] gap-[14px] p-[10px_18px] text-[10.5px] font-semibold tracking-[0.06em] uppercase text-text-faint border-b border-border bg-surface-hover/30">
+      <div className="qm-card qm-table-scroll" role="region" aria-label="Workspace invitations" tabIndex={0}>
+        <div className="grid min-w-[610px] grid-cols-[2fr_1fr_120px_110px_80px] gap-[14px] p-[10px_18px] qm-table-heading border-b border-border bg-surface-hover/30">
           <div>Email</div>
           <div>Role</div>
           <div>Invited</div>
@@ -170,7 +170,7 @@ export default function WorkspaceInvitesPage() {
         {invites.map((inv) => {
           const st = getStatusStyle(inv.expiresAt);
           return (
-            <div key={inv.id} className="grid grid-cols-[2fr_1fr_120px_110px_80px] gap-[14px] p-[13px_18px] items-center border-b border-border last:border-0 hover:bg-surface-hover transition-colors group">
+            <div key={inv.id} className="grid min-w-[610px] grid-cols-[2fr_1fr_120px_110px_80px] gap-[14px] p-[13px_18px] items-center border-b border-border last:border-0 hover:bg-surface-hover transition-colors group">
               <div className="flex items-center gap-[10px] min-w-0">
                 <div className="w-[28px] h-[28px] rounded-full bg-surface-2 flex items-center justify-center shrink-0">
                   <Mail size={15} className="text-text-faint" />
@@ -209,7 +209,7 @@ export default function WorkspaceInvitesPage() {
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center pt-[54px]" style={{ background: "color(display-p3 0 0 0 / 0.4)" }} onClick={() => setIsModalOpen(false)}>
           <div 
-            className="w-[440px] bg-surface border border-border rounded-[15px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+            className="w-full max-w-[440px] bg-surface border border-border rounded-[15px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center gap-[10px] p-[18px_20px_14px]">

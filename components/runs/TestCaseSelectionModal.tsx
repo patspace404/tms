@@ -202,9 +202,9 @@ export function TestCaseSelectionModal({
               }}
             >
               {isSuiteSelected ? (
-                <CheckSquare size={16} className="text-primary" />
+                <CheckSquare size={16} className="text-primary-text" />
               ) : isSuiteIndeterminate ? (
-                <div className="w-4 h-4 rounded text-primary border border-primary flex items-center justify-center">
+                <div className="w-4 h-4 rounded text-primary-text border border-primary flex items-center justify-center">
                   <div className="w-2 h-0.5 bg-primary rounded"></div>
                 </div>
               ) : (
@@ -361,9 +361,9 @@ export function TestCaseSelectionModal({
                   }}
                 >
                   {isAllSelected ? (
-                    <CheckSquare size={16} className="text-primary" />
+                    <CheckSquare size={16} className="text-primary-text" />
                   ) : isSomeSelected ? (
-                    <div className="w-4 h-4 rounded text-primary border border-primary flex items-center justify-center">
+                    <div className="w-4 h-4 rounded text-primary-text border border-primary flex items-center justify-center">
                       <div className="w-2 h-0.5 bg-primary rounded"></div>
                     </div>
                   ) : (
@@ -394,9 +394,9 @@ export function TestCaseSelectionModal({
                 >
                   {unassignedCases.length > 0 &&
                   unassignedCases.every((c) => selectedIds.has(c.id)) ? (
-                    <CheckSquare size={16} className="text-primary" />
+                    <CheckSquare size={16} className="text-primary-text" />
                   ) : unassignedCases.some((c) => selectedIds.has(c.id)) ? (
-                    <div className="w-4 h-4 rounded text-primary border border-primary flex items-center justify-center">
+                    <div className="w-4 h-4 rounded text-primary-text border border-primary flex items-center justify-center">
                       <div className="w-2 h-0.5 bg-primary rounded"></div>
                     </div>
                   ) : (
@@ -432,9 +432,9 @@ export function TestCaseSelectionModal({
                 onClick={handleActivePaneToggle}
               >
                 {isActivePaneAllSelected ? (
-                  <CheckSquare size={16} className="text-primary" />
+                  <CheckSquare size={16} className="text-primary-text" />
                 ) : isActivePaneIndeterminate ? (
-                  <div className="w-4 h-4 rounded text-primary border border-primary flex items-center justify-center">
+                  <div className="w-4 h-4 rounded text-primary-text border border-primary flex items-center justify-center">
                     <div className="w-2 h-0.5 bg-primary rounded"></div>
                   </div>
                 ) : (
@@ -467,7 +467,7 @@ export function TestCaseSelectionModal({
                         className="mr-3 text-text-muted focus:outline-none shrink-0"
                       >
                         {selectedIds.has(c.id) ? (
-                          <CheckSquare size={16} className="text-primary" />
+                          <CheckSquare size={16} className="text-primary-text" />
                         ) : (
                           <Square size={16} />
                         )}

@@ -430,7 +430,7 @@ export default function WorkspaceRolesPage() {
 
       {/* role edit */}
       {(editingId || editingId === "new") && (
-        <div className="bg-surface border border-border rounded-[13px] shadow-sm overflow-hidden sticky top-6">
+        <div className="bg-surface border border-border rounded-[13px] shadow-sm overflow-hidden lg:sticky lg:top-6">
           <div className="p-[16px_18px] border-b border-border">
             <div className="text-[11px] font-semibold tracking-[0.06em] uppercase text-text-faint flex items-center justify-between">
               {editingId === "new" ? "Create new role" : "Editing role"}

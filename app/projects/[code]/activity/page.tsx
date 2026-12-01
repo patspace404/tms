@@ -100,7 +100,7 @@ export default function AuditLogsPage({ params }: { params: Promise<{ code: stri
   if (isLoading)
     return (
       <div className="flex justify-center items-center min-h-[400px]">
-        <Loader2 className="animate-spin text-primary" size={28} />
+        <Loader2 className="animate-spin text-primary-text" size={28} />
       </div>
     );
 
@@ -108,11 +108,11 @@ export default function AuditLogsPage({ params }: { params: Promise<{ code: stri
     return <div className="p-[20px_22px] text-center text-danger text-[13px]">{error}</div>;
 
   return (
-    <div className="w-full max-w-[860px] mx-auto p-[20px_22px] antialiased font-sans pb-20">
+    <div className="qm-content max-w-[860px] pb-20">
       
       <div className="flex items-center gap-[10px] mb-[16px]">
         <div>
-          <div className="text-[19px] font-semibold tracking-[-0.015em] text-text-main">Activity</div>
+          <h1 className="qm-page-title">Activity</h1>
           <div className="text-[13px] text-text-muted mt-[2px]">Everything that happened in this project</div>
         </div>
         <div className="flex-1" />

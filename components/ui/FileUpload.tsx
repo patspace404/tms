@@ -47,7 +47,7 @@ export function FileUpload({ projectId, onUploadComplete }: FileUploadProps) {
       <label className="relative flex flex-col items-center justify-center w-full h-24 border-2 border-text-muted border-dashed rounded-lg cursor-pointer bg-surface-hover hover:bg-surface-hover transition-colors">
         <div className="flex flex-col items-center justify-center pt-5 pb-6">
           {isUploading ? (
-            <Loader2 size={24} className="text-primary animate-spin mb-2" />
+            <Loader2 size={24} className="text-primary-text animate-spin mb-2" />
           ) : (
             <UploadCloud size={24} className="text-text-muted mb-2" />
           )}

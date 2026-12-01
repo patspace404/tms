@@ -124,10 +124,10 @@ export default function SharedStepsPage() {
   }
 
   return (
-    <div className="w-full max-w-[1080px] mx-auto px-[22px] py-[20px] antialiased font-sans">
+    <div className="qm-content max-w-[1080px]">
       <div className="flex items-center gap-[12px] mb-[16px]">
         <div>
-          <div className="text-[19px] font-semibold tracking-[-0.015em] text-text-main">Shared steps</div>
+          <h1 className="qm-page-title">Shared steps</h1>
           <div className="text-[13px] text-text-muted mt-[2px]">Reusable step sequences referenced across cases</div>
         </div>
         <div className="flex-1" />

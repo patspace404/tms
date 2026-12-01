@@ -171,13 +171,13 @@ export default function WorkspaceSettingsPage() {
   }
 
   return (
-    <div className="w-full max-w-[980px] mx-auto p-[24px_22px] antialiased font-sans pb-20">
-      <div className="text-[19px] font-semibold tracking-[-0.015em] text-text-main mb-[18px]">Workspace settings</div>
+    <div className="qm-content max-w-[1080px] pb-16">
+      <h1 className="qm-page-title mb-[18px]">Workspace settings</h1>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-[16px] items-start">
         
         {/* identity */}
-        <div className="bg-surface border border-border rounded-[13px] p-[18px] shadow-sm">
+        <div className="qm-card min-w-0 p-4">
           <div className="text-[14px] font-semibold text-text-main mb-[14px]">Identity</div>
           <div className="flex items-center gap-[14px] mb-[16px]">
             <div className="w-[48px] h-[48px] rounded-[12px] bg-primary text-white flex items-center justify-center text-[20px] font-bold overflow-hidden shrink-0">
@@ -220,7 +220,7 @@ export default function WorkspaceSettingsPage() {
         </div>
 
         {/* AI integrations */}
-        <div className="bg-surface border border-border rounded-[13px] p-[18px] shadow-sm">
+        <div className="qm-card min-w-0 p-4">
           <div className="text-[14px] font-semibold text-text-main mb-[14px] flex items-center gap-2">
             <Bot size={18} className="text-warning" /> AI Integrations
           </div>
@@ -248,9 +248,9 @@ export default function WorkspaceSettingsPage() {
         </div>
 
         {/* Jira integration */}
-        <div className="bg-surface border border-border rounded-[13px] p-[18px] shadow-sm">
+        <div className="qm-card min-w-0 p-4">
           <div className="text-[14px] font-semibold text-text-main mb-[14px] flex items-center gap-2">
-            <Ticket size={18} className="text-primary" /> Jira Integration
+            <Ticket size={18} className="text-primary-text" /> Jira Integration
           </div>
           
           <div className="space-y-4">
@@ -266,7 +266,7 @@ export default function WorkspaceSettingsPage() {
                 <input type="email" value={jiraEmail} onChange={e => setJiraEmail(e.target.value)} placeholder="your.email@company.com" className="w-full bg-transparent outline-none text-text-main font-medium placeholder:font-normal" />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className="block text-[12px] text-text-muted mb-[6px]">API Token</label>
                 <div className="flex items-center h-[40px] px-[12px] rounded-[10px] bg-surface shadow-[inset_0_0_0_1px_var(--border-color)] text-[13.5px] focus-within:shadow-[inset_0_0_0_2px_var(--primary-color)] transition-shadow">
@@ -285,7 +285,7 @@ export default function WorkspaceSettingsPage() {
 
         {/* backup & danger */}
         <div className="flex flex-col gap-[16px]">
-          <div className="bg-surface border border-border rounded-[13px] p-[18px] shadow-sm flex items-center gap-[14px]">
+          <div className="qm-card min-w-0 p-4 flex items-center gap-[14px]">
             <div className="w-[40px] h-[40px] rounded-[11px] bg-surface-2 flex items-center justify-center shrink-0">
               <Archive size={21} className="text-text-muted" />
             </div>

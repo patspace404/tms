@@ -142,9 +142,9 @@ interface RunExecutionClientProps {
 }
 
 // Shared column template for the case table:
-// status · priority · type · ID · MEMBER · STATUS · TITLE · DURATION · menu
+// status icon · priority · type · ID · title · member · status · tested · duration · actions
 const ROW_GRID =
-  "24px 20px 20px 78px 176px 116px minmax(0,1fr) 132px 92px 30px";
+  "24px 20px 20px 72px minmax(150px,1fr) 140px 106px 110px 72px 30px";
 
 /**
  * Compact stamp for the run table — "07 Aug 17:11". Year is noise in a column.
@@ -320,6 +320,16 @@ function ResultRow({
         {projectCode}-{result.testCase.sequenceNumber || result.testCase.id.substring(0, 4).toUpperCase()}
       </span>
 
+      <button
+        type="button"
+        onClick={(event) => { event.stopPropagation(); openResult(result); }}
+        className="min-w-0 truncate rounded text-left text-[14px] text-text-main hover:text-primary-text"
+        style={{ fontWeight: isSelected ? "600" : "500" }}
+        title={result.testCase.title}
+      >
+        {result.testCase.title}
+      </button>
+
       <span className="flex items-center gap-[7px] min-w-0">
         {assignee ? (
           <>
@@ -347,13 +357,6 @@ function ResultRow({
         {result.status && result.status !== "IN_PROGRESS" ? st.label : "Untested"}
       </span>
 
-      <span
-        className="text-[14px] truncate text-text-main"
-        style={{ fontWeight: isSelected ? "600" : "500" }}
-        title={result.testCase.title}
-      >
-        {result.testCase.title}
-      </span>
 
       <span
         className="text-[12.5px] text-text-faint tabular-nums whitespace-nowrap truncate"
@@ -378,7 +381,10 @@ function ResultRow({
       <div className="relative justify-self-end" ref={menuRef}>
         <button
           onClick={(e) => { e.stopPropagation(); setMenuOpen(!menuOpen); }}
-          className="text-text-faint hover:text-text-main flex items-center justify-center w-[24px] h-[24px] rounded opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+          type="button"
+          aria-label="Case actions"
+          aria-expanded={menuOpen}
+          className="text-text-faint hover:text-text-main flex items-center justify-center w-[24px] h-[24px] rounded opacity-100 sm:opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
         >
           <MoreHorizontal size={17} />
         </button>
@@ -408,9 +414,9 @@ function CaseTableHeader({ depth }: { depth: number }) {
     >
       <div /><div /><div />
       <div>ID</div>
+      <div>Title</div>
       <div>Member</div>
       <div>Status</div>
-      <div>Title</div>
       <div>Tested</div>
       <div>Duration</div>
       <div />
@@ -1346,9 +1352,9 @@ export default function RunExecutionClient({
   const getStatusColor = (status: string) => {
     switch (status) {
       case "PASSED":
-        return "bg-success text-white";
+        return "bg-success-action text-white";
       case "FAILED":
-        return "bg-danger text-white";
+        return "bg-danger-action text-white";
       case "BLOCKED":
         return "bg-warning text-[var(--neutral-950)]";
       case "SKIPPED":
@@ -1369,7 +1375,7 @@ export default function RunExecutionClient({
     const invalidPct = ((stats.invalid || 0) / stats.total) * 100;
 
     return (
-      <div className="flex h-2 w-48 rounded-full bg-surface-hover overflow-hidden ml-4 border border-border">
+      <div className="hidden h-2 w-[80px] rounded-full sm:flex lg:w-48 bg-surface-hover overflow-hidden ml-4 border border-border">
         {stats.passed > 0 && (
           <div style={{ width: `${passedPct}%` }} className="bg-success" />
         )}
@@ -1466,10 +1472,10 @@ export default function RunExecutionClient({
         style={{ borderLeft: depth === 0 ? `2px solid ${accentColor}` : "none" }}
       >
         <div
-          className="flex items-center py-[10px] px-4 hover:bg-surface-hover cursor-pointer group transition-colors select-none"
+          className="sticky left-0 flex max-w-[100vw] items-center bg-surface px-3 py-2.5 hover:bg-surface-hover cursor-pointer group select-none"
           onClick={() => toggleSuite(suite.id)}
         >
-          <div className="w-5 flex items-center justify-center mr-2 text-text-muted">
+          <div className="flex w-5 shrink-0 items-center justify-center mr-2 text-text-muted">
             {isExpanded ? (
               <ChevronDown size={17} />
             ) : (
@@ -1478,12 +1484,12 @@ export default function RunExecutionClient({
           </div>
           <input
             type="checkbox"
-            className="w-[15px] h-[15px] mr-2.5 rounded border-border text-primary focus:ring-primary/25"
+            className="w-[15px] h-[15px] mr-2.5 rounded border-border text-primary-text focus:ring-primary/25"
             onClick={(e) => e.stopPropagation()}
           />
           <span
             title={suite.title}
-            className={`text-text-main group-hover:text-primary transition-colors min-w-0 whitespace-nowrap overflow-hidden text-ellipsis ${
+            className={`text-text-main group-hover:text-primary-text transition-colors min-w-0 whitespace-nowrap overflow-hidden text-ellipsis ${
             depth === 0
               ? "font-bold text-[15.5px] mr-3"
               : "font-semibold text-[14.5px] mr-3"
@@ -1709,7 +1715,7 @@ export default function RunExecutionClient({
           <div className="bg-surface w-full max-w-6xl h-[90vh] rounded-xl shadow-2xl flex flex-col border border-border overflow-hidden">
             <div className="flex justify-between items-center p-4 border-b border-border">
               <h2 className="text-lg font-bold text-text-main flex items-center">
-                <BarChart2 size={18} className="mr-2 text-primary" /> Playwright
+                <BarChart2 size={18} className="mr-2 text-primary-text" /> Playwright
                 HTML Report
               </h2>
               <button
@@ -1731,19 +1737,18 @@ export default function RunExecutionClient({
         </div>
       )}
 
-      <div className="w-full bg-background text-text-main font-sans text-[14px] leading-snug antialiased h-[calc(100vh-112px)] min-h-0 flex flex-col overflow-hidden">
+      <div className="w-full bg-background text-text-main font-sans text-[14px] leading-snug antialiased flex-1 min-h-0 flex flex-col overflow-hidden">
         {/* run context header */}
-        <div className="flex items-center gap-[14px] px-[20px] py-[13px] bg-surface border-b border-border shrink-0">
+        <div className="flex flex-wrap items-center gap-x-[14px] gap-y-2 border-b border-border bg-surface px-4 py-3 shrink-0">
           <button onClick={() => router.push(`/projects/${projectCode}/runs`)} className="text-text-faint hover:text-text-main transition-colors flex items-center" title="Back to runs"><ArrowLeft size={20} /></button>
-          <div>
-            <div className="flex items-center gap-[9px]">
-              <span className="font-semibold text-[15px]">{run.title}</span>
-              <span className="text-[11px] font-bold px-[8px] py-[2px] rounded-full bg-primary-light text-primary">{run.status}</span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <h1 className="font-semibold text-[17px]">{run.title}</h1>
+              <span className="text-[11px] font-bold px-[8px] py-[2px] rounded-full bg-primary-light text-primary-text">{run.status}</span>
             </div>
-            <div className="font-mono text-[10px] text-text-faint mt-[2px]">RUN-{run.id.substring(0, 4)} · {(run as any).environment?.title || "No env"} · started {formatThaiTime(run.createdAt)}</div>
+            <div className="qm-mono mt-0.5 text-[11px] text-text-faint">RUN-{run.id.substring(0, 4)} · {(run as any).environment?.title || "No env"} · started {formatThaiTime(run.createdAt)}</div>
           </div>
-          <div className="flex-1" />
-          <div className="flex items-center gap-[14px]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <div className="text-right">
               <div className="text-[11px] text-text-faint">Progress</div>
               {/* Everything with a verdict, matching the bar beside it. Adding
@@ -1751,7 +1756,7 @@ export default function RunExecutionClient({
                   on any run that skipped a case. */}
               <div className="font-bold tabular-nums">{runStats.decided} / {runStats.total}</div>
             </div>
-            <div className="w-[160px] h-[7px] rounded-[4px] bg-surface-hover overflow-hidden">
+            <div className="w-[60px] sm:w-[124px] h-[7px] rounded-[4px] bg-surface-hover overflow-hidden">
               <div className="h-full bg-primary transition-all" style={{ width: `${completionRate}%` }} />
             </div>
             <div className="flex gap-[9px] text-[12px] font-semibold">
@@ -1771,7 +1776,7 @@ export default function RunExecutionClient({
             )}
 
             <div className="relative" ref={mainMenuRef}>
-              <button className="text-text-muted hover:text-text-main flex items-center w-[32px] h-[32px] justify-center rounded-lg border border-border bg-surface hover:bg-surface-hover transition-colors" onClick={() => setMainMenuOpen(!mainMenuOpen)} title="More actions"><MoreVertical size={18} /></button>
+              <button className="text-text-muted hover:text-text-main flex items-center w-[32px] h-[32px] justify-center rounded-lg border border-border bg-surface hover:bg-surface-hover transition-colors" onClick={() => setMainMenuOpen(!mainMenuOpen)} title="More actions" aria-expanded={mainMenuOpen}><MoreVertical size={18} /></button>
               {mainMenuOpen && (
                 <div className="absolute right-0 mt-2 w-56 bg-surface border border-border rounded-lg shadow-md z-50 py-1">
                   {run.reportUrl && <button onClick={() => { setMainMenuOpen(false); setIsReportModalOpen(true); }} className="w-full text-left px-4 py-2 text-[13px] hover:bg-surface-hover flex items-center gap-2"><BarChart2 size={14} className="text-text-muted" /> View Playwright report</button>}
@@ -1813,13 +1818,14 @@ export default function RunExecutionClient({
             {/* Status filters */}
             <div className="flex flex-wrap gap-[5px] p-[9px_16px] bg-surface border-b border-border">
               {['PASSED', 'FAILED', 'BLOCKED', 'SKIPPED', 'INVALID', 'IN_PROGRESS'].map(st => (
-                 <button key={st} onClick={() => setStatusFilter(statusFilter === st ? null : st)} className={`px-2.5 py-1 rounded text-[11.5px] font-bold ${statusFilter === st ? "bg-primary-light text-primary" : "bg-surface-hover text-text-muted hover:text-text-main"}`}>
+                 <button key={st} onClick={() => setStatusFilter(statusFilter === st ? null : st)} className={`px-2.5 py-1 rounded text-[11.5px] font-bold ${statusFilter === st ? "bg-primary-light text-primary-text" : "bg-surface-hover text-text-muted hover:text-text-main"}`}>
                    {st}
                  </button>
               ))}
             </div>
 
-            <div className="flex-1 overflow-y-auto pb-8">
+            <div className="qm-table-scroll flex-1 min-h-0 overflow-y-auto pb-8" role="region" aria-label="Run cases" tabIndex={0}>
+              <div className="min-w-[860px]">
               {unassignedResults.length > 0 && (
                 <>
                   <div className="flex items-center gap-[8px] px-[16px] py-[10px] bg-surface-hover border-b border-border">
@@ -1832,6 +1838,8 @@ export default function RunExecutionClient({
                 </>
               )}
               {roots.map((suite) => renderSuiteTree(suite, 0))}
+              </div>
+
             </div>
           </div>
         </div>
@@ -1846,7 +1854,7 @@ export default function RunExecutionClient({
 
         {/* Execution detail drawer */}
         <div
-          className={`fixed top-0 right-0 h-full w-[62vw] min-w-[720px] max-w-[1040px] bg-surface shadow-[var(--shadow-lg)] border-l border-border transform transition-transform duration-200 ease-out z-[70] flex flex-col ${activeResultId ? "translate-x-0" : "translate-x-full"}`}
+          className={`fixed top-0 right-0 h-full qm-drawer bg-surface border-l border-border transform transition-transform duration-200 ease-out z-[70] flex flex-col ${activeResultId ? "translate-x-0" : "translate-x-full"}`}
         >
           {activeResultId && activeResult && activeResult.testCase ? (
             (() => {
@@ -1875,7 +1883,7 @@ export default function RunExecutionClient({
 
               return (
             <div className="flex flex-col h-full min-h-0 overflow-hidden bg-background">
-            <div className="flex-1 overflow-y-auto px-[24px] py-[20px]">
+            <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-[24px]">
               <div className="flex items-start gap-[12px]">
                 <div className="flex-1">
                   <div className="flex items-center gap-[9px] mb-[5px] flex-wrap">
@@ -1943,7 +1951,7 @@ export default function RunExecutionClient({
 
               {/* steps */}
               {activeResult.testCase.steps && activeResult.testCase.steps.length > 0 && (
-                <div className="mt-[14px] bg-surface border border-border rounded-[10px] overflow-hidden">
+                <div className="mt-[14px] bg-surface border border-border rounded-[10px] overflow-x-auto">
                   <div className="grid grid-cols-[34px_1fr_1fr_92px] gap-[14px] px-[18px] py-[8px] text-[11px] font-semibold tracking-[0.05em] uppercase text-text-faint border-b border-border">
                     <div>#</div><div>Action</div><div>Expected</div><div className="text-right">Result</div>
                   </div>
@@ -2033,7 +2041,7 @@ export default function RunExecutionClient({
                             {runOpen && (
                               <>
                                 <input type="file" id={`file-upload-${step.id}`} className="hidden" multiple accept="image/*,video/*,.txt,.log,.json,.har,.csv" onChange={(e) => { const files = Array.from(e.target.files || []); if (files.length) { handleFileUpload(step.id, files); } e.target.value = ""; }} />
-                                <label htmlFor={`file-upload-${step.id}`} className="flex items-center justify-center gap-1.5 py-1.5 border border-dashed border-border hover:border-primary bg-surface-hover hover:bg-surface rounded-md text-[11px] font-semibold text-text-faint hover:text-primary cursor-pointer transition w-full">
+                                <label htmlFor={`file-upload-${step.id}`} className="flex items-center justify-center gap-1.5 py-1.5 border border-dashed border-border hover:border-primary bg-surface-hover hover:bg-surface rounded-md text-[11px] font-semibold text-text-faint hover:text-primary-text cursor-pointer transition w-full">
                                   <ImageIcon size={13} /> <span>Upload screenshot / log</span>
                                   {uploadingStepId === step.id && <RefreshCw size={12} className="animate-spin" />}
                                 </label>
@@ -2099,8 +2107,8 @@ export default function RunExecutionClient({
               {/* runner action bar (pinned footer) */}
               {runOpen ? (
                 <div className="shrink-0 border-t border-border bg-background px-[24px] py-[14px] flex items-center gap-[9px]">
-                  <button onClick={() => updateResult(activeResult.id, "PASSED")} className="flex-1 flex items-center justify-center gap-[7px] h-[44px] rounded-[10px] bg-success text-white font-bold text-[14px] shadow-sm hover:opacity-90 transition-opacity"><CheckCircle2 size={19} />Pass</button>
-                  <button onClick={() => updateResult(activeResult.id, "FAILED")} className="flex-1 flex items-center justify-center gap-[7px] h-[44px] rounded-[10px] bg-danger text-white font-bold text-[14px] shadow-sm hover:opacity-90 transition-opacity"><XCircle size={19} />Fail</button>
+                  <button onClick={() => updateResult(activeResult.id, "PASSED")} className="flex-1 flex items-center justify-center gap-[7px] h-[44px] rounded-[10px] bg-success-action text-white font-bold text-[14px] shadow-sm hover:opacity-90 transition-opacity"><CheckCircle2 size={19} />Pass</button>
+                  <button onClick={() => updateResult(activeResult.id, "FAILED")} className="flex-1 flex items-center justify-center gap-[7px] h-[44px] rounded-[10px] bg-danger-action text-white font-bold text-[14px] shadow-sm hover:opacity-90 transition-opacity"><XCircle size={19} />Fail</button>
                   <div className="relative" ref={verdictMenuRef}>
                     <button
                       onClick={() => setVerdictMenuOpen((o) => !o)}
@@ -2114,7 +2122,7 @@ export default function RunExecutionClient({
                     {verdictMenuOpen && (
                       /* Opens upward: the bar is pinned to the bottom of the
                          drawer, so a menu dropping down would fall off-screen. */
-                      <div role="menu" className="absolute bottom-full right-0 mb-[8px] w-[320px] bg-surface border border-border rounded-[12px] shadow-[var(--shadow-lg)] py-[6px] z-[80]">
+                      <div role="menu" className="absolute bottom-full right-0 mb-[8px] w-[min(320px,calc(100vw-32px))] bg-surface border border-border rounded-[12px] shadow-[var(--shadow-lg)] py-[6px] z-[80]">
                         {VERDICT_OPTIONS.map((opt) => (
                           <button
                             key={opt.status}
@@ -2226,7 +2234,7 @@ export default function RunExecutionClient({
                       className={`absolute left-[2px] top-[2px] bg-surface w-5 h-5 rounded-full transition-transform transform ${isPublicLinkOn ? "translate-x-5" : ""} shadow-sm`}
                     ></div>
                   </div>
-                  <div className="ml-3 text-[15px] font-medium text-text-main group-hover:text-primary transition-colors">
+                  <div className="ml-3 text-[15px] font-medium text-text-main group-hover:text-primary-text transition-colors">
                     {isPublicLinkOn
                       ? "Public link is turned on"
                       : "Public link is turned off"}
@@ -2247,7 +2255,7 @@ export default function RunExecutionClient({
                     />
                     <button
                       onClick={handleCopyPublicLink}
-                      className="absolute right-2 top-2 text-primary font-bold text-sm bg-primary/10 px-3 py-1 rounded hover:bg-primary/20 transition-colors"
+                      className="absolute right-2 top-2 text-primary-text font-bold text-sm bg-primary/10 px-3 py-1 rounded hover:bg-primary/20 transition-colors"
                     >
                       Copy
                     </button>

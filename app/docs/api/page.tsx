@@ -74,7 +74,7 @@ export default async function ApiDocsPage() {
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-[1180px] gap-[40px] px-[24px] py-[32px]">
+      <div className="mx-auto flex max-w-[1180px] gap-[40px] px-4 py-6 sm:px-[24px] sm:py-[32px]">
         <DocsToc items={toc} />
 
         <article className="doc-body min-w-0 flex-1">
@@ -82,7 +82,7 @@ export default async function ApiDocsPage() {
             remarkPlugins={[remarkGfm]}
             components={{
               h1: ({ children }) => (
-                <h1 className="mb-[10px] text-[30px] font-bold tracking-[-0.02em]">{children}</h1>
+                <h1 className="qm-page-title mb-[10px]">{children}</h1>
               ),
               h2: ({ children }) => (
                 <h2
@@ -114,7 +114,7 @@ export default async function ApiDocsPage() {
                 </ol>
               ),
               a: ({ href, children }) => (
-                <a href={href} className="text-primary underline-offset-2 hover:underline">
+                <a href={href} className="text-primary-text underline-offset-2 hover:underline">
                   {children}
                 </a>
               ),

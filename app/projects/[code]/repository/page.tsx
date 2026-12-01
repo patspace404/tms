@@ -66,7 +66,7 @@ export default async function RepositoryPage({
   return (
     <SuiteExpansionProvider initialExpandedIds={allSuiteIds} projectCode={code}>
       <SuiteSelectionProvider initialActiveCaseId={targetCase?.id ?? null}>
-        <div className="flex min-h-0 flex-1 w-full bg-background overflow-hidden">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background md:flex-row">
           <ResizableSidebar storageKey="qmaster.repository.sidebarWidth">
             <SuiteTree
               initialSuites={suites}

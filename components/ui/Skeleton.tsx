@@ -9,11 +9,11 @@ export function Skeleton({ className }: { className?: string }) {
 export function TableSkeleton({ rows = 6, cols = 4 }: { rows?: number; cols?: number }) {
   return (
     <div
-      className="rounded-xl border border-border bg-surface overflow-hidden"
+      className="qm-card overflow-hidden"
       role="status"
       aria-label="Loading"
     >
-      <div className="px-5 py-3 border-b border-border bg-surface-hover/80 flex gap-4">
+      <div className="qm-table-heading flex gap-4 border-b border-border px-5 py-3">
         {Array.from({ length: cols }).map((_, i) => (
           <Skeleton key={i} className="h-3 w-24" />
         ))}

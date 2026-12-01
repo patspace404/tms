@@ -315,9 +315,9 @@ function CreateRunContent() {
         <span className="text-[14px] font-semibold text-text-main">New test run</span>
       </div>
 
-      <div className="grid grid-cols-[340px_1fr] flex-1 min-h-0">
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[320px_minmax(0,1fr)] lg:overflow-hidden">
         {/* Left: run fields */}
-        <div className="border-r border-border bg-surface p-[20px_18px] flex flex-col gap-[16px] overflow-auto">
+        <div className="border-b border-border bg-surface lg:border-r lg:border-b-0 p-[20px_18px] flex flex-col gap-[16px] overflow-auto">
           <div className="text-[11px] font-semibold tracking-[0.06em] uppercase text-text-faint">Run details</div>
           
           {error && (

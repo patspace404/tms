@@ -24,15 +24,15 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    "bg-primary text-primary-foreground hover:bg-primary-hover shadow-sm focus-visible:ring-primary/35",
+    "bg-primary text-primary-foreground hover:bg-primary-hover shadow-sm focus-visible:ring-[var(--ring)]",
   secondary:
-    "bg-surface border border-border text-text-main hover:bg-surface-hover hover:border-[var(--border-strong)] focus-visible:ring-primary/25",
+    "bg-surface border border-border text-text-main hover:bg-surface-hover hover:border-[var(--border-strong)] focus-visible:ring-[var(--ring)]",
   ghost:
-    "text-text-muted hover:bg-surface-hover hover:text-text-main focus-visible:ring-primary/30",
+    "text-text-muted hover:bg-surface-hover hover:text-text-main focus-visible:ring-[var(--ring)]",
   danger:
-    "bg-danger text-white hover:bg-danger/90 shadow-sm focus-visible:ring-danger/35",
+    "bg-danger-action text-white hover:bg-danger-action/90 shadow-sm focus-visible:ring-danger",
   success:
-    "bg-success text-white hover:bg-success/90 shadow-sm focus-visible:ring-success/35",
+    "bg-success-action text-white hover:bg-success-action/90 shadow-sm focus-visible:ring-success",
 };
 
 // Heights in explicit px (the app's root font-size is 14px, so rem-based
@@ -103,10 +103,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         disabled={disabled || loading}
+        aria-busy={loading || undefined}
         className={base({ variant, size, iconOnly, fullWidth, className })}
         {...rest}
       >
-        {loading && <Loader2 size={SPINNER[size]} className="animate-spin" />}
+        {loading && <Loader2 size={SPINNER[size]} className="animate-spin" aria-hidden="true" />}
         {children}
       </button>
     );

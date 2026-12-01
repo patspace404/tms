@@ -18,7 +18,7 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
             {item.href && !isLast ? (
               <Link
                 href={item.href}
-                className="text-text-muted hover:text-primary transition-colors shrink-0"
+                className="text-text-muted hover:text-primary-text transition-colors shrink-0"
               >
                 {item.label}
               </Link>

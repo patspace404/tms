@@ -101,8 +101,9 @@ export function PdfReportTemplate({
         fontFamily: '"Segoe UI", Roboto, Helvetica, Arial, sans-serif',
       }}
     >
-      {/* Premium Dark Header */}
+      {/* Report header */}
       <div
+        className="report-header"
         style={{
           backgroundColor: "#0f172a",
           color: "#ffffff",
@@ -210,9 +211,10 @@ export function PdfReportTemplate({
         </div>
       </div>
 
-      <div style={{ padding: "40px" }}>
+      <div className="report-content" style={{ padding: "40px" }}>
         {/* Summary Dashboard */}
         <div
+          className="report-summary"
           style={{
             backgroundColor: "#f8fafc",
             border: "1px solid #e2e8f0",
@@ -233,6 +235,7 @@ export function PdfReportTemplate({
             Executive Summary
           </h3>
           <div
+            className="report-summary-layout"
             style={{
               display: "flex",
               justifyContent: "space-between",
@@ -240,6 +243,7 @@ export function PdfReportTemplate({
             }}
           >
             <div
+              className="report-summary-metrics"
               style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(3, 1fr)",
@@ -439,8 +443,9 @@ export function PdfReportTemplate({
               </div>
             </div>
 
-            {/* Circular Progress (Static Approximation) */}
+            {/* Completion ring */}
             <div
+              className="report-completion"
               style={{
                 width: "160px",
                 textAlign: "center",
@@ -587,6 +592,7 @@ export function PdfReportTemplate({
           >
             Detailed Test Execution
           </h3>
+          <div className="report-table-scroll" role="region" aria-label="Detailed test execution" tabIndex={0}>
           <table
             style={{
               width: "100%",
@@ -1229,6 +1235,7 @@ export function PdfReportTemplate({
               })}
             </tbody>
           </table>
+          </div>
         </div>
 
         {/* Footer */}

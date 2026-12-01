@@ -229,17 +229,17 @@ export function SuiteList({
     !allOnPageSelected && pagedCases.some((c: any) => selectedCases.has(c.id));
 
   // Dense table: check · priority · ID · TITLE · TAGS · AUTOMATION · OWNER
-  const GRID = "30px 24px 84px minmax(0,1fr) 150px 124px 56px";
+  const GRID = "30px 24px 84px minmax(140px,1fr) 136px 114px 56px";
 
   return (
     <div className="flex flex-col min-w-0 h-full">
       {/* bulk action bar */}
       {hasSelection && (
-        <div className="flex items-center gap-[12px] px-[18px] py-[9px] bg-primary-light border-b border-border shrink-0">
-          <span className="text-[12.5px] font-semibold text-primary">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-[9px] bg-primary-light border-b border-border shrink-0">
+          <span className="text-[12.5px] font-semibold text-primary-text">
             {selectedCases.size} selected
           </span>
-          <div className="flex gap-[14px] text-[12.5px] font-medium text-primary">
+          <div className="flex flex-wrap gap-x-3 gap-y-2 text-[12.5px] font-medium text-primary-text">
             <button
               onClick={onBulkEdit}
               className="flex items-center gap-[5px] hover:opacity-80"
@@ -268,7 +268,7 @@ export function SuiteList({
           <div className="flex-1"></div>
           <button
             onClick={clearSelection}
-            className="text-[12px] text-primary opacity-70 hover:opacity-100"
+            className="text-[12px] text-primary-text opacity-70 hover:opacity-100"
           >
             Clear
           </button>
@@ -276,11 +276,11 @@ export function SuiteList({
       )}
 
       {/* table (horizontal scroll on narrow panes so columns never clip) */}
-      <div className="flex-1 min-h-0 overflow-x-auto">
-      <div className="flex h-full min-w-[560px] flex-col">
+      <div className="qm-table-scroll flex-1 min-h-0" tabIndex={0} role="region" aria-label="Test case list">
+      <div className="flex h-full min-w-[692px] flex-col">
       {/* column header */}
       <div
-        className="grid gap-[12px] px-[18px] py-[8px] text-[11.5px] font-semibold tracking-[0.05em] uppercase text-text-faint border-b border-border shrink-0 bg-surface-hover/40"
+        className="grid gap-[12px] px-[18px] py-[8px] qm-table-heading border-b border-border shrink-0"
         style={{ gridTemplateColumns: GRID }}
       >
         {/* Select-all for what is on screen. It acts on the current page, not
@@ -328,7 +328,7 @@ export function SuiteList({
       <div className="flex-1 overflow-y-auto">
         {pagedCases.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-12 mt-4 mx-4 bg-surface rounded-[16px] border border-border border-dashed">
-            <div className="w-14 h-14 bg-primary-light text-primary rounded-full flex items-center justify-center mb-3">
+            <div className="w-14 h-14 bg-primary-light text-primary-text rounded-full flex items-center justify-center mb-3">
               <Folder size={28} />
             </div>
             <h3 className="text-[14px] font-bold text-text-main mb-1">
@@ -390,9 +390,12 @@ export function SuiteList({
                       <GripVertical size={13} />
                     </span>
                   )}
-                  <div
-                    onClick={(e) => {
-                      e.stopPropagation();
+                  <button
+                    type="button"
+                    aria-label={`Select ${tc.title}`}
+                    aria-pressed={isSelected}
+                    onClick={(event) => {
+                      event.stopPropagation();
                       toggleCase(tc.id);
                     }}
                     className="w-[18px] h-[18px] rounded-[5px] flex items-center justify-center cursor-pointer transition-all"
@@ -419,7 +422,7 @@ export function SuiteList({
                         <path d="M20 6 9 17l-5-5" />
                       </svg>
                     )}
-                  </div>
+                  </button>
                 </div>
 
                 <div className="flex items-center justify-center">
@@ -430,12 +433,17 @@ export function SuiteList({
                   {projectCode}-{tc.sequenceNumber || tc.id.substring(0, 4)}
                 </div>
 
-                <div
-                  className="text-[14px] font-medium truncate text-text-main"
+                <button
+                  type="button"
+                  className="truncate rounded text-left text-[14px] font-medium text-text-main hover:text-primary-text"
                   title={tc.title}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onSelectCase?.(tc);
+                  }}
                 >
                   {tc.title}
-                </div>
+                </button>
 
                 <div className="flex gap-[5px] overflow-hidden">
                   {tc.tags?.slice(0, 2).map((t: any) => (
@@ -459,7 +467,7 @@ export function SuiteList({
                 </div>
 
                 <div className="flex justify-end">
-                  <div className="w-[26px] h-[26px] rounded-full bg-primary-light text-primary flex items-center justify-center text-[11px] font-bold">
+                  <div className="w-[26px] h-[26px] rounded-full bg-primary-light text-primary-text flex items-center justify-center text-[11px] font-bold">
                     {ownerInitials(tc)}
                   </div>
                 </div>

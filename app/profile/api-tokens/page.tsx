@@ -88,7 +88,7 @@ export default function ApiTokensPage() {
   };
 
   return (
-    <div className="flex min-h-[600px] w-full flex-col bg-background text-[14px] leading-[1.45] text-text-main antialiased font-sans">
+    <div className="flex min-h-dvh w-full flex-col bg-background text-[14px] leading-[1.45] text-text-main antialiased font-sans">
       {/* Header spans the window for its border, but its contents sit in the
           same centred column as the table below — otherwise the title hugs the
           left edge while the table floats mid-screen on a wide monitor. */}
@@ -102,9 +102,9 @@ export default function ApiTokensPage() {
               <ChevronLeft size={16} /> Profile
             </Link>
           </div>
-          <div className="mt-[6px] flex items-start justify-between gap-4">
+          <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
             <div className="max-w-[620px]">
-              <div className="text-[18px] font-semibold tracking-[-0.01em]">API tokens</div>
+              <h1 className="qm-page-title">API tokens</h1>
               <div className="mt-0.5 text-[13px] leading-[1.6] text-text-muted">
                 Reach the REST API at{" "}
                 <code className="qm-mono text-[12.5px] bg-surface-hover px-[5px] py-[1px] rounded">
@@ -112,7 +112,7 @@ export default function ApiTokensPage() {
                 </code>{" "}
                 from CI or a script. A token acts as you, so it can do exactly what your account
                 can.{" "}
-                <Link href="/docs/api" className="text-primary hover:underline underline-offset-2">
+                <Link href="/docs/api" className="text-primary-text hover:underline underline-offset-2">
                   Read the API reference
                 </Link>
                 .
@@ -158,8 +158,8 @@ export default function ApiTokensPage() {
         </div>
       )}
 
-      <div className="rounded-[12px] border border-border overflow-hidden bg-surface">
-        <div className="grid grid-cols-[1fr_150px_150px_150px_44px] gap-[12px] px-[16px] py-[9px] text-[11px] font-semibold uppercase tracking-[0.05em] text-text-faint border-b border-border bg-surface-hover/40">
+      <div className="qm-card qm-table-scroll" role="region" aria-label="API tokens" tabIndex={0}>
+        <div className="grid min-w-[620px] grid-cols-[1fr_132px_132px_114px_44px] gap-[12px] px-[16px] py-[9px] qm-table-heading border-b border-border">
           <div>Name</div>
           <div>Token</div>
           <div>Last used</div>
@@ -182,7 +182,7 @@ export default function ApiTokensPage() {
             return (
               <div
                 key={t.id}
-                className="grid grid-cols-[1fr_150px_150px_150px_44px] gap-[12px] px-[16px] py-[11px] items-center border-b border-border last:border-0 text-[13px]"
+                className="grid min-w-[620px] grid-cols-[1fr_132px_132px_114px_44px] gap-[12px] px-[16px] py-[11px] items-center border-b border-border last:border-0 text-[13px]"
               >
                 <div className="font-medium truncate" title={t.name}>
                   {t.name}

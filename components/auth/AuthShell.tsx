@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useId } from "react";
 import { ArrowRight, type LucideIcon } from "lucide-react";
 import { BrandTile } from "@/components/ui/BrandMark";
 
@@ -27,9 +27,9 @@ export function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen w-full bg-background text-[14px] text-text-main antialiased lg:grid lg:grid-cols-2">
+    <div className="min-h-dvh w-full bg-background text-[14px] text-text-main antialiased lg:grid lg:grid-cols-2">
       {/* Brand panel — always graphite */}
-      <section className="relative hidden min-h-screen overflow-hidden bg-[var(--neutral-950)] px-[44px] py-[40px] text-white lg:flex lg:flex-col">
+      <section className="relative hidden min-h-dvh overflow-hidden bg-[#12132a] px-[44px] py-[40px] text-white lg:flex lg:flex-col">
         <svg
           className="absolute right-[-120px] top-1/2 -translate-y-1/2 opacity-40"
           width="560"
@@ -38,14 +38,14 @@ export function AuthShell({
           fill="none"
           aria-hidden="true"
         >
-          <circle cx="280" cy="280" r="90" stroke="var(--blue-500)" strokeWidth="1" />
-          <circle cx="280" cy="280" r="150" stroke="var(--blue-500)" strokeWidth="1" strokeOpacity=".6" />
-          <circle cx="280" cy="280" r="220" stroke="var(--blue-500)" strokeWidth="1" strokeOpacity=".35" />
-          <circle cx="280" cy="280" r="290" stroke="var(--blue-500)" strokeWidth="1" strokeOpacity=".18" />
-          <line x1="280" y1="0" x2="280" y2="560" stroke="var(--blue-500)" strokeWidth="1" strokeOpacity=".2" />
-          <line x1="0" y1="280" x2="560" y2="280" stroke="var(--blue-500)" strokeWidth="1" strokeOpacity=".2" />
-          <path d="M280 280 L470 170" stroke="var(--blue-400)" strokeWidth="2" />
-          <circle cx="470" cy="170" r="5" fill="var(--blue-400)" />
+          <circle cx="280" cy="280" r="90" stroke="#a271ff" strokeWidth="1" />
+          <circle cx="280" cy="280" r="150" stroke="#a271ff" strokeWidth="1" strokeOpacity=".6" />
+          <circle cx="280" cy="280" r="220" stroke="#a271ff" strokeWidth="1" strokeOpacity=".35" />
+          <circle cx="280" cy="280" r="290" stroke="#a271ff" strokeWidth="1" strokeOpacity=".18" />
+          <line x1="280" y1="0" x2="280" y2="560" stroke="#a271ff" strokeWidth="1" strokeOpacity=".2" />
+          <line x1="0" y1="280" x2="560" y2="280" stroke="#a271ff" strokeWidth="1" strokeOpacity=".2" />
+          <path d="M280 280 L470 170" stroke="#c2a3ff" strokeWidth="2" />
+          <circle cx="470" cy="170" r="5" fill="#c2a3ff" />
           <circle cx="370" cy="350" r="3.5" fill="var(--green-400)" />
           <circle cx="200" cy="180" r="3.5" fill="var(--amber-400)" />
         </svg>
@@ -68,7 +68,7 @@ export function AuthShell({
       </section>
 
       {/* Form panel — follows theme */}
-      <section className="flex min-h-screen items-center justify-center bg-surface p-[40px] max-sm:px-6">
+      <section className="flex min-h-dvh items-center justify-center bg-surface p-[40px] max-sm:px-6">
         <div className="flex w-full max-w-[340px] flex-col gap-[18px]">
           <div className="flex items-center gap-[10px] lg:hidden">
             <BrandTile size={30} />
@@ -94,7 +94,7 @@ export function AuthShell({
  */
 export function AuthCenteredShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-background text-[14px] text-text-main antialiased">
+    <div className="relative min-h-dvh w-full overflow-hidden bg-[image:var(--accent-canvas)] text-[14px] text-text-main antialiased">
       {/* Ambient field. Decorative, so it is hidden from assistive tech and
           never intercepts a click. Light mode needs far less of it than dark
           before it stops being texture and starts being noise.
@@ -116,17 +116,17 @@ export function AuthCenteredShell({ children }: { children: React.ReactNode }) {
         aria-hidden="true"
         focusable="false"
       >
-        <circle cx="280" cy="280" r="90" stroke="var(--blue-500)" strokeWidth="1" />
-        <circle cx="280" cy="280" r="150" stroke="var(--blue-500)" strokeWidth="1" strokeOpacity=".6" />
-        <circle cx="280" cy="280" r="220" stroke="var(--blue-500)" strokeWidth="1" strokeOpacity=".35" />
-        <circle cx="280" cy="280" r="290" stroke="var(--blue-500)" strokeWidth="1" strokeOpacity=".18" />
-        <line x1="280" y1="0" x2="280" y2="560" stroke="var(--blue-500)" strokeWidth="1" strokeOpacity=".2" />
-        <line x1="0" y1="280" x2="560" y2="280" stroke="var(--blue-500)" strokeWidth="1" strokeOpacity=".2" />
-        <path d="M280 280 L470 170" stroke="var(--blue-400)" strokeWidth="2" />
-        <circle cx="470" cy="170" r="5" fill="var(--blue-400)" />
+        <circle cx="280" cy="280" r="90" stroke="#a271ff" strokeWidth="1" />
+        <circle cx="280" cy="280" r="150" stroke="#a271ff" strokeWidth="1" strokeOpacity=".6" />
+        <circle cx="280" cy="280" r="220" stroke="#a271ff" strokeWidth="1" strokeOpacity=".35" />
+        <circle cx="280" cy="280" r="290" stroke="#a271ff" strokeWidth="1" strokeOpacity=".18" />
+        <line x1="280" y1="0" x2="280" y2="560" stroke="#a271ff" strokeWidth="1" strokeOpacity=".2" />
+        <line x1="0" y1="280" x2="560" y2="280" stroke="#a271ff" strokeWidth="1" strokeOpacity=".2" />
+        <path d="M280 280 L470 170" stroke="#c2a3ff" strokeWidth="2" />
+        <circle cx="470" cy="170" r="5" fill="#c2a3ff" />
       </svg>
 
-      <main className="relative flex min-h-screen items-center justify-center px-6 py-16">
+      <main className="relative flex min-h-dvh items-center justify-center px-6 py-16">
         <div className="flex w-full max-w-[352px] flex-col items-center text-center">
           {children}
         </div>
@@ -138,7 +138,7 @@ export function AuthCenteredShell({ children }: { children: React.ReactNode }) {
 /** Small uppercase eyebrow above a form heading (matches the design). */
 export function AuthEyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-primary">
+    <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-primary-text">
       {children}
     </div>
   );
@@ -171,6 +171,7 @@ export function AuthField({
   rightSlot,
   labelRight,
   className,
+  id,
   ...input
 }: {
   label: string;
@@ -179,15 +180,18 @@ export function AuthField({
   labelRight?: React.ReactNode;
   className?: string;
 } & React.InputHTMLAttributes<HTMLInputElement>) {
+  const fallbackId = useId();
+  const fieldId = id ?? fallbackId;
   return (
     <div>
       <div className="mb-[7px] flex items-center justify-between">
-        <label className="text-[13px] text-text-muted">{label}</label>
+        <label htmlFor={fieldId} className="text-[13px] font-medium text-text-muted">{label}</label>
         {labelRight}
       </div>
       <div className="flex h-[44px] items-center gap-[9px] rounded-[11px] bg-surface px-[13px] text-[14px] shadow-[inset_0_0_0_1px_var(--border-color)] transition-shadow focus-within:shadow-[inset_0_0_0_2px_var(--ring)]">
         {Icon && <Icon size={19} className="shrink-0 text-text-faint" />}
         <input
+          id={fieldId}
           className={`h-full min-w-0 flex-1 bg-transparent text-[14px] text-text-main outline-none placeholder:text-text-muted ${className || ""}`}
           {...input}
         />
@@ -319,7 +323,7 @@ export function AuthBanner({
   const styles = {
     success: "border-success/25 bg-success-soft text-success-foreground",
     danger: "border-danger/25 bg-danger-soft text-danger-foreground",
-    info: "border-primary/20 bg-primary-light text-primary",
+    info: "border-primary/20 bg-primary-light text-primary-text",
   }[variant];
   return (
     <div className={`flex items-start gap-2.5 rounded-[11px] border px-3 py-2.5 text-[13px] font-semibold ${styles}`}>

@@ -1,17 +1,8 @@
 export const dynamic = "force-dynamic";
 
-import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { runStats } from "@/lib/run-stats";
-import {
-  Search,
-  Filter,
-  LayoutList,
-  Grid,
-  MoreVertical,
-  AlertTriangle,
-  Check,
-} from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 
 import { CreateProjectModal } from "@/components/projects/CreateProjectModal";
 import { ProjectList } from "./ProjectList";
@@ -109,7 +100,7 @@ export default async function ProjectsPage({
 
   return (
     <main className="flex-1 w-full bg-background overflow-y-auto transition-colors">
-      <div className="max-w-[1400px] mx-auto px-6 py-6">
+      <div className="qm-content">
         {dbError && (
           <div className="mb-6 p-4 bg-danger-soft border border-danger/25 rounded-lg text-danger">
             <h3 className="font-bold flex items-center">

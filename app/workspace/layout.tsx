@@ -7,10 +7,10 @@ export default function WorkspaceLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col h-screen w-full overflow-hidden bg-background text-text-main transition-colors">
+    <div className="flex flex-col h-dvh w-full overflow-hidden bg-background text-text-main transition-colors">
       <TopNav />
       <WorkspaceTabs />
-      <main className="flex-1 flex flex-col overflow-y-auto bg-background transition-colors">
+      <main className="min-h-0 flex-1 flex flex-col overflow-y-auto bg-background transition-colors">
         {children}
       </main>
     </div>

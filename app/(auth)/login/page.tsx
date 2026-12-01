@@ -63,7 +63,7 @@ function LoginPageContent() {
         <BrandMark size={56} />
       </div>
 
-      <h1 className="mt-[26px] text-balance text-[25px] font-semibold leading-[1.2] tracking-[-0.02em] text-text-main">
+      <h1 className="mt-[26px] text-balance qm-page-title">
         Sign in to QMaster
       </h1>
       <p className="mt-[8px] text-[14px] leading-[1.55] text-text-muted">
@@ -112,7 +112,7 @@ function LoginPageContent() {
         No account?{" "}
         <a
           href="mailto:support@qmaster.app?subject=Workspace%20access%20request"
-          className="font-semibold text-primary underline-offset-4 transition-colors hover:text-primary-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-background)] rounded-[3px]"
+          className="font-semibold text-primary-text underline-offset-4 transition-colors hover:text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-background)] rounded-[3px]"
         >
           Request access
         </a>

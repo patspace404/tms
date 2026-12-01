@@ -204,7 +204,7 @@ export default function FieldsClient() {
   const isListType = type === "SELECT" || type === "MULTI_SELECT" || type === "RADIO";
 
   return (
-    <div className="w-full max-w-[1120px] mx-auto p-[20px_22px] grid grid-cols-1 md:grid-cols-[1.5fr_1fr] gap-[18px] items-start antialiased font-sans">
+    <div className="w-full max-w-[1120px] mx-auto p-[20px_22px] grid grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-[18px] items-start antialiased font-sans">
       
       {/* field list */}
       <div>
@@ -219,8 +219,8 @@ export default function FieldsClient() {
           </Button>
         </div>
         
-        <div className="bg-surface border border-border rounded-[13px] shadow-sm overflow-hidden">
-          <div className="grid grid-cols-[1.4fr_110px_86px_52px_36px] gap-[12px] p-[10px_16px] text-[10px] font-semibold tracking-[0.05em] uppercase text-text-faint border-b border-border bg-surface-hover/30">
+        <div className="qm-card qm-table-scroll" role="region" aria-label="Custom fields" tabIndex={0}>
+          <div className="grid min-w-[510px] grid-cols-[1.4fr_110px_86px_52px_36px] gap-[12px] p-[10px_16px] qm-table-heading border-b border-border bg-surface-hover/30">
             <div>Label</div>
             <div>Type</div>
             <div>Scope</div>
@@ -238,7 +238,7 @@ export default function FieldsClient() {
               <div 
                 key={f.id} 
                 onClick={() => !isSystem && handleEdit(f)}
-                className={`grid grid-cols-[1.4fr_110px_86px_52px_36px] gap-[12px] p-[11px_16px] items-center border-b border-border last:border-0 hover:bg-surface-hover transition-colors group ${isSystem ? "" : "cursor-pointer"}`}
+                className={`grid min-w-[510px] grid-cols-[1.4fr_110px_86px_52px_36px] gap-[12px] p-[11px_16px] items-center border-b border-border last:border-0 hover:bg-surface-hover transition-colors group ${isSystem ? "" : "cursor-pointer"}`}
               >
                 <div className="flex items-center gap-[9px] min-w-0">
                   <Icon size={16} className="text-text-faint shrink-0" />
@@ -285,7 +285,7 @@ export default function FieldsClient() {
 
       {/* create field form */}
       {(editingId || editingId === "new") && (
-        <div className="bg-surface border border-border rounded-[13px] shadow-sm overflow-hidden sticky top-6">
+        <div className="bg-surface border border-border rounded-[13px] shadow-sm overflow-hidden lg:sticky lg:top-6">
           <div className="p-[14px_16px] border-b border-border font-semibold text-[14px] text-text-main flex items-center justify-between">
             {editingId === "new" ? "New custom field" : "Edit custom field"}
           </div>

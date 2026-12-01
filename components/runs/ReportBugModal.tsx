@@ -153,7 +153,7 @@ export function ReportBugModal({
         {drafting ? (
           <div className="flex-1 flex flex-col items-center justify-center py-20 gap-3">
             <div className="relative">
-              <Sparkles size={28} className="text-primary animate-pulse" />
+              <Sparkles size={28} className="text-primary-text animate-pulse" />
             </div>
             <p className="text-sm font-medium text-text-muted">
               AI กำลังวิเคราะห์ failure และร่าง bug…
@@ -161,7 +161,7 @@ export function ReportBugModal({
           </div>
         ) : (
           <div className="flex-1 overflow-y-auto p-6 space-y-4">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-primary bg-primary-light px-2.5 py-1.5 rounded-lg w-fit">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-primary-text bg-primary-light px-2.5 py-1.5 rounded-lg w-fit">
               <Sparkles size={12} /> AI drafted — แก้ไขได้ก่อน submit
             </div>
 
@@ -222,7 +222,7 @@ export function ReportBugModal({
                 </label>
                 <button
                   onClick={() => setSteps((s) => [...s, ""])}
-                  className="text-primary hover:text-primary text-xs font-semibold flex items-center gap-1"
+                  className="text-primary-text hover:text-primary-text text-xs font-semibold flex items-center gap-1"
                 >
                   <Plus size={12} /> Add
                 </button>
@@ -258,7 +258,7 @@ export function ReportBugModal({
           <button
             onClick={draft}
             disabled={drafting || submitting}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-primary transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-primary-text transition-colors disabled:opacity-50"
           >
             <Sparkles size={13} /> Re-draft
           </button>

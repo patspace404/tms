@@ -91,7 +91,7 @@ export function CloneSuiteModal({
             {/* Target Project (Read-only for now) */}
             <div>
               <div className="flex items-center px-3 py-2 border border-text-muted rounded bg-surface-hover cursor-not-allowed">
-                <div className="w-5 h-5 rounded bg-warning text-white flex items-center justify-center text-[10px] font-bold mr-2">
+                <div className="w-5 h-5 rounded bg-warning-action text-white flex items-center justify-center text-[10px] font-bold mr-2">
                   {projectCode.substring(0, 2)}
                 </div>
                 <span className="text-sm text-text-main font-medium">
@@ -122,7 +122,7 @@ export function CloneSuiteModal({
                     className={cn(
                       "px-4 py-2 text-sm cursor-pointer flex items-center justify-between",
                       destinationId === null
-                        ? "bg-blue-50 text-primary"
+                        ? "bg-blue-50 text-primary-text"
                         : "hover:bg-surface-hover text-text-main",
                     )}
                     onClick={() => {
@@ -139,7 +139,7 @@ export function CloneSuiteModal({
                       className={cn(
                         "px-4 py-2 text-sm cursor-pointer flex items-center justify-between",
                         destinationId === s.id
-                          ? "bg-blue-50 text-primary"
+                          ? "bg-blue-50 text-primary-text"
                           : "hover:bg-surface-hover text-text-main",
                       )}
                       onClick={() => {
@@ -178,7 +178,7 @@ export function CloneSuiteModal({
                     className={cn(
                       "px-4 py-2 text-sm cursor-pointer flex items-center justify-between",
                       strategy === "cases_and_suites"
-                        ? "bg-blue-50 text-primary"
+                        ? "bg-blue-50 text-primary-text"
                         : "hover:bg-surface-hover text-text-main",
                     )}
                     onClick={() => {
@@ -193,7 +193,7 @@ export function CloneSuiteModal({
                     className={cn(
                       "px-4 py-2 text-sm cursor-pointer flex items-center justify-between",
                       strategy === "only_suites"
-                        ? "bg-blue-50 text-primary"
+                        ? "bg-blue-50 text-primary-text"
                         : "hover:bg-surface-hover text-text-main",
                     )}
                     onClick={() => {

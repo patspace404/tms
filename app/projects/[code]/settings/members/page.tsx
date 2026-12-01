@@ -45,7 +45,7 @@ export default async function ProjectMembersPage({
   }
 
   return (
-    <div className="p-8 max-w-5xl mx-auto space-y-6">
+    <div className="min-w-0 space-y-5">
       <MembersListClient initialMembers={members} projectCode={code} />
     </div>
   );

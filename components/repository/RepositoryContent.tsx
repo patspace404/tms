@@ -379,7 +379,7 @@ export function RepositoryContent({
 
   return (
     <>
-      <div className="flex-1 flex flex-col min-w-0 relative h-full overflow-hidden bg-background transition-colors">
+      <div className="flex-1 flex flex-col min-w-0 relative min-h-0 overflow-hidden bg-background transition-colors">
         {/* toolbar */}
         <div className="flex flex-wrap items-center gap-x-[10px] gap-y-[8px] px-[18px] py-[12px] border-b border-border bg-surface shrink-0">
           <div className="flex items-center gap-[7px] text-[13px] text-text-muted min-w-0">
@@ -396,7 +396,7 @@ export function RepositoryContent({
           
           <div className="flex-1"></div>
           
-          <div className="flex items-center gap-[8px] h-[34px] px-[11px] bg-surface rounded-[9px] text-text-faint text-[12.5px] min-w-[170px]" style={{ boxShadow: 'inset 0 0 0 1px var(--border)' }}>
+          <div className="flex items-center gap-[8px] h-[34px] px-[11px] bg-surface rounded-[9px] text-text-faint text-[12.5px] min-w-[130px] flex-1 sm:flex-initial sm:min-w-[170px]" style={{ boxShadow: 'inset 0 0 0 1px var(--border)' }}>
             <Search size={17} />
             <input
               type="text"
@@ -409,6 +409,8 @@ export function RepositoryContent({
           
           <div className="relative" ref={filterRef}>
             <button
+              type="button"
+              aria-expanded={filterOpen}
               onClick={() => setFilterOpen((o) => !o)}
               className="flex items-center gap-[6px] h-[34px] px-[11px] bg-surface rounded-[9px] text-[12.5px] font-medium text-text-main"
               style={{ boxShadow: 'inset 0 0 0 1px var(--border)' }}
@@ -433,7 +435,7 @@ export function RepositoryContent({
                         setPriorityFilter(new Set());
                         setAutomationFilter(new Set());
                       }}
-                      className="text-[11px] font-semibold text-primary hover:underline"
+                      className="text-[11px] font-semibold text-primary-text hover:underline"
                     >
                       Clear all
                     </button>
@@ -492,10 +494,10 @@ export function RepositoryContent({
           
           {/* Options Dropdown */}
           <div className="relative group shrink-0">
-            <button className="flex items-center justify-center h-[34px] w-[34px] bg-surface rounded-[9px] text-text-faint hover:text-text-main" style={{ boxShadow: 'inset 0 0 0 1px var(--border)' }}>
+            <button type="button" aria-label="Repository options" className="flex items-center justify-center h-[34px] w-[34px] bg-surface rounded-[9px] text-text-faint hover:text-text-main" style={{ boxShadow: 'inset 0 0 0 1px var(--border)' }}>
               <Settings size={16} />
             </button>
-            <div className="absolute right-0 top-full mt-1 w-48 qm-panel opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 bg-surface border border-border shadow-md rounded-[11px]">
+            <div className="absolute right-0 top-full mt-1 w-48 qm-panel opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all z-50 bg-surface border border-border shadow-md rounded-[11px]">
               <div className="p-1 flex flex-col gap-0.5">
                 <button
                   onClick={() => setIsBulkJiraModalOpen(true)}
@@ -611,7 +613,7 @@ export function RepositoryContent({
 
       {/* Slide-over Detail Panel */}
       <div
-        className={`fixed top-0 right-0 h-full w-[62vw] min-w-[720px] max-w-[1040px] bg-surface shadow-[var(--shadow-lg)] border-l transform transition-transform duration-200 ease-out z-[70] flex flex-col ${activeTestCaseId ? "translate-x-0" : "translate-x-full"}`}
+        className={`fixed top-0 right-0 h-full qm-drawer bg-surface border-l transform transition-transform duration-200 ease-out z-[70] flex flex-col ${activeTestCaseId ? "translate-x-0" : "translate-x-full"}`}
         style={{ borderColor: "var(--border)" }}
       >
         {activeTestCase && (
@@ -665,13 +667,13 @@ export function RepositoryContent({
               <div className="flex gap-[2px] px-[20px]">
                 <button
                   onClick={() => setDetailTab("general")}
-                  className={`px-[12px] pt-[10px] pb-2 text-[14px] border-b-2 -mb-px transition-colors ${detailTab === "general" ? "border-primary text-primary font-semibold" : "border-transparent text-text-muted hover:text-text-main font-medium"}`}
+                  className={`px-[12px] pt-[10px] pb-2 text-[14px] border-b-2 -mb-px transition-colors ${detailTab === "general" ? "border-primary text-primary-text font-semibold" : "border-transparent text-text-muted hover:text-text-main font-medium"}`}
                 >
                   General
                 </button>
                 <button
                   onClick={() => setDetailTab("defects")}
-                  className={`px-[12px] pt-[10px] pb-2 text-[14px] border-b-2 -mb-px transition-colors flex items-center gap-1.5 ${detailTab === "defects" ? "border-primary text-primary font-semibold" : "border-transparent text-text-muted hover:text-text-main font-medium"}`}
+                  className={`px-[12px] pt-[10px] pb-2 text-[14px] border-b-2 -mb-px transition-colors flex items-center gap-1.5 ${detailTab === "defects" ? "border-primary text-primary-text font-semibold" : "border-transparent text-text-muted hover:text-text-main font-medium"}`}
                 >
                   Defects
                   {activeTestCase.linkedIssues?.length > 0 && (
@@ -682,13 +684,13 @@ export function RepositoryContent({
                 </button>
                 <button
                   onClick={() => setDetailTab("comments")}
-                  className={`px-[12px] pt-[10px] pb-2 text-[14px] border-b-2 -mb-px transition-colors ${detailTab === "comments" ? "border-primary text-primary font-semibold" : "border-transparent text-text-muted hover:text-text-main font-medium"}`}
+                  className={`px-[12px] pt-[10px] pb-2 text-[14px] border-b-2 -mb-px transition-colors ${detailTab === "comments" ? "border-primary text-primary-text font-semibold" : "border-transparent text-text-muted hover:text-text-main font-medium"}`}
                 >
                   Comments
                 </button>
                 <button
                   onClick={() => setDetailTab("history")}
-                  className={`px-[12px] pt-[10px] pb-2 text-[14px] border-b-2 -mb-px transition-colors ${detailTab === "history" ? "border-primary text-primary font-semibold" : "border-transparent text-text-muted hover:text-text-main font-medium"}`}
+                  className={`px-[12px] pt-[10px] pb-2 text-[14px] border-b-2 -mb-px transition-colors ${detailTab === "history" ? "border-primary text-primary-text font-semibold" : "border-transparent text-text-muted hover:text-text-main font-medium"}`}
                 >
                   History
                 </button>
@@ -698,7 +700,7 @@ export function RepositoryContent({
             <div className="flex-1 overflow-y-auto bg-surface px-[24px] py-5 space-y-4">
               {detailTab === "general" && (
               <>
-              <div className="grid grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div>
                   <div className="text-[12.5px] text-text-faint mb-1">
                     Priority
@@ -742,7 +744,7 @@ export function RepositoryContent({
                 <div>
                   <div className="text-[12.5px] text-text-faint mb-1">Owner</div>
                   <div className="flex items-center gap-[6px]">
-                    <div className="w-5 h-5 rounded-full bg-primary-light text-primary flex items-center justify-center text-[9px] font-bold">
+                    <div className="w-5 h-5 rounded-full bg-primary-light text-primary-text flex items-center justify-center text-[9px] font-bold">
                       {(activeTestCase.author?.name ||
                         activeTestCase.author?.email ||
                         "U")
@@ -903,7 +905,7 @@ export function RepositoryContent({
                         `/projects/${projectCode}/cases/${activeTestCase.id}/edit`,
                       )
                     }
-                    className="text-primary hover:text-primary-hover text-xs font-bold flex items-center transition-colors"
+                    className="text-primary-text hover:text-primary-text text-xs font-bold flex items-center transition-colors"
                   >
                     <Edit3 size={12} className="mr-1" /> Edit
                   </button>
@@ -1057,7 +1059,7 @@ export function RepositoryContent({
                               >
                                 <Edit3
                                   size={14}
-                                  className="text-primary shrink-0 mt-0.5"
+                                  className="text-primary-text shrink-0 mt-0.5"
                                 />
                                 <div className="flex-1 min-w-0">
                                   <p className="text-sm text-text-main">

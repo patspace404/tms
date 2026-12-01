@@ -1,11 +1,11 @@
 export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
+const interfaceFont = Inter({
   subsets: ["latin"],
-  variable: "--font-jakarta",
+  variable: "--font-interface",
   display: "swap",
 });
 
@@ -16,8 +16,7 @@ export const metadata: Metadata = {
 };
 
 import { AuthProvider } from "@/components/AuthProvider";
-import { ThemeProvider } from "@/components/ThemeProvider";
-import { Toaster } from "sonner";
+import { ThemeProvider, ThemeToaster } from "@/components/ThemeProvider";
 import NextTopLoader from "nextjs-toploader";
 
 export default function RootLayout({
@@ -28,7 +27,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${jakarta.variable} font-sans h-full antialiased`}
+      className={`${interfaceFont.variable} font-sans h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
@@ -39,7 +38,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <NextTopLoader
-            color="#3b82f6"
+            color="var(--chart-accent)"
             initialPosition={0.08}
             crawlSpeed={200}
             height={3}
@@ -47,10 +46,10 @@ export default function RootLayout({
             showSpinner={false}
             easing="ease"
             speed={200}
-            shadow="0 0 10px #3b82f6,0 0 5px #3b82f6"
+            shadow={false}
           />
           <AuthProvider>{children}</AuthProvider>
-          <Toaster position="top-right" richColors />
+          <ThemeToaster />
         </ThemeProvider>
       </body>
     </html>

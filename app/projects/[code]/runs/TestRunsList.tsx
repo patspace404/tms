@@ -200,7 +200,7 @@ export function TestRunsList({ initialRuns, code }: TestRunsListProps) {
     <div className="w-full flex flex-col h-full bg-bg">
       <div className="flex items-end justify-between gap-[16px] p-[18px_20px_14px] shrink-0">
         <div>
-          <h1 className="text-[21px] font-semibold tracking-[-0.015em] text-text-main">Test runs</h1>
+          <h1 className="qm-page-title">Test runs</h1>
           <p className="text-text-muted text-[13px] mt-[3px]">
             {counts.ALL} {counts.ALL === 1 ? "run" : "runs"} · {counts.ACTIVE} active
             {counts.ABORTED > 0 && ` · ${counts.ABORTED} aborted`}
@@ -237,7 +237,7 @@ export function TestRunsList({ initialRuns, code }: TestRunsListProps) {
               aria-pressed={statusFilter === s.key}
               className={`inline-flex items-center gap-[6px] h-[26px] px-[11px] rounded-[7px] text-[12.5px] transition-colors ${
                 statusFilter === s.key
-                  ? "bg-text-main text-white font-semibold"
+                  ? "bg-primary-soft text-primary-text font-semibold"
                   : "text-text-muted hover:text-text-main font-medium"
               }`}
             >
@@ -251,9 +251,9 @@ export function TestRunsList({ initialRuns, code }: TestRunsListProps) {
       </div>
 
       <div className="px-[20px] pb-[24px] flex-1 min-h-0 overflow-y-auto">
-        <div className="bg-surface border border-border rounded-[12px] shadow-sm overflow-hidden">
+        <div className="qm-card overflow-hidden">
           <div
-            className="runs-grid runs-head px-[18px] h-[34px] border-b border-border text-[10.5px] font-semibold uppercase tracking-[0.06em] text-text-faint"
+            className="runs-grid runs-head px-[18px] h-[36px] border-b border-border qm-table-heading"
           >
             <span>Status</span>
             <SortHeader label="Run" k="title" />
@@ -488,7 +488,7 @@ export function TestRunsList({ initialRuns, code }: TestRunsListProps) {
                       aria-current={n === page ? "page" : undefined}
                       className={`min-w-[28px] h-[28px] px-[8px] rounded-[7px] text-[12.5px] tabular-nums transition-colors ${
                         n === page
-                          ? "bg-text-main text-white font-semibold"
+                          ? "bg-primary-soft text-primary-text font-semibold"
                           : "text-text-muted font-medium hover:bg-surface-hover hover:text-text-main"
                       }`}
                     >

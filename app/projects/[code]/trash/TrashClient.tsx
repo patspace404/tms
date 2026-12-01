@@ -109,8 +109,8 @@ export function TrashClient({ projectCode }: { projectCode: string }) {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-[12px] border border-border bg-surface">
-        <div className="grid grid-cols-[34px_84px_minmax(0,1fr)_180px_150px] gap-[12px] border-b border-border bg-surface-hover/40 px-[16px] py-[9px] text-[11px] font-semibold uppercase tracking-[0.05em] text-text-faint">
+      <div className="qm-card qm-table-scroll" role="region" aria-label="Deleted test cases" tabIndex={0}>
+        <div className="grid min-w-[650px] grid-cols-[34px_84px_minmax(0,1fr)_180px_150px] gap-[12px] border-b border-border bg-surface-hover/40 px-[16px] py-[9px] qm-table-heading">
           <div />
           <div>ID</div>
           <div>Title</div>
@@ -135,7 +135,7 @@ export function TrashClient({ projectCode }: { projectCode: string }) {
             return (
               <div
                 key={c.id}
-                className="grid grid-cols-[34px_84px_minmax(0,1fr)_180px_150px] items-center gap-[12px] border-b border-border px-[16px] py-[10px] text-[13px] last:border-0 hover:bg-surface-hover/40"
+                className="grid min-w-[650px] grid-cols-[34px_84px_minmax(0,1fr)_180px_150px] items-center gap-[12px] border-b border-border px-[16px] py-[10px] text-[13px] last:border-0 hover:bg-surface-hover/40"
               >
                 <div className="flex items-center">
                   <input
@@ -160,7 +160,7 @@ export function TrashClient({ projectCode }: { projectCode: string }) {
                 <div className="flex items-center gap-[7px] text-[12.5px] text-text-muted">
                   {who ? (
                     <>
-                      <span className="flex h-[21px] w-[21px] items-center justify-center rounded-full bg-primary-light text-[9.5px] font-bold text-primary">
+                      <span className="flex h-[21px] w-[21px] items-center justify-center rounded-full bg-primary-light text-[9.5px] font-bold text-primary-text">
                         {initialsOf(who.name, who.email)}
                       </span>
                       <span className="truncate">{displayNameOf(who.name, who.email)}</span>

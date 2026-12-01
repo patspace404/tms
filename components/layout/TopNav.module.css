@@ -1,0 +1,116 @@
+.header {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.6vw, 24px);
+  width: min(100%, 1536px);
+  min-height: 62px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 2.5vw, 36px);
+}
+
+.brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  color: var(--text-main);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding-inline: 11px;
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+  font-weight: 540;
+  white-space: nowrap;
+}
+
+.nav a:hover { background: var(--bg-surface-hover); color: var(--text-main); }
+
+.nav a[aria-current="page"] {
+  background: var(--primary-light);
+  color: var(--primary-text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-text) 14%, transparent);
+  font-weight: 640;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.actions > button, .actions > div > button {
+  min-width: 40px;
+  min-height: 40px;
+  justify-content: center;
+}
+
+.actions .search {
+  justify-content: flex-start;
+  min-width: 164px;
+  height: 40px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface-hover);
+}
+
+.search:hover { border-color: var(--border-strong); }
+
+@media (max-width: 840px) {
+  .actions .search {
+    width: 40px;
+    min-width: 40px;
+    padding-inline: 0;
+    justify-content: center;
+  }
+
+  .search :is(span, kbd) { display: none; }
+}
+
+@media (max-width: 760px) {
+  .bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 8px;
+    padding-top: 6px;
+  }
+
+  .nav {
+    grid-column: 1 / -1;
+    margin: 0 -4px;
+    padding: 3px 4px 5px;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .nav a {
+    min-height: 38px;
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+
+  .nav a:focus-visible { outline-offset: -2px; }
+  .actions { grid-area: 1 / 2; gap: 1px; }
+  .actions :global(.qm-panel) { max-width: calc(100vw - 64px); }
+}
+
+@media (max-width: 360px) {
+  .bar { padding-inline: 12px; }
+}

@@ -108,16 +108,17 @@ export function CreateProjectModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[color:oklch(0.18_0.015_264)]/50 backdrop-blur-sm">
-      <div className="bg-surface rounded-xl shadow-xl w-full max-w-2xl flex flex-col max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[var(--bg-overlay)] p-3 backdrop-blur-sm">
+      <div role="dialog" aria-modal="true" aria-labelledby="create-project-title" className="qm-panel flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden bg-surface">
         {/* Header */}
         <header className="flex items-center justify-between px-6 py-4 shrink-0">
-          <h2 className="text-xl font-bold text-text-main">
+          <h2 id="create-project-title" className="text-[20px] font-semibold text-text-main">
             Create new project
           </h2>
           <button
             type="button"
             onClick={handleClose}
+            aria-label="Close create project"
             className="p-2 text-text-muted hover:bg-surface-hover hover:text-text-muted rounded-full transition-colors"
           >
             <X size={20} />
@@ -314,7 +315,7 @@ export function CreateProjectModal() {
                                 type="checkbox"
                                 checked={selectedGroupIds.includes(group.id)}
                                 onChange={() => toggleGroup(group.id)}
-                                className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                                className="h-4 w-4 rounded border-border text-primary-text focus:ring-primary"
                               />
                               <span className="font-medium text-text-main">
                                 {group.title}

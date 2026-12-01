@@ -99,12 +99,10 @@ export function TestPlansList({ initialPlans, code }: TestPlansListProps) {
   };
 
   return (
-    <div className="max-w-[1120px] mx-auto p-[20px_22px]">
-      <div className="flex items-center gap-[12px] mb-[16px]">
+    <div className="qm-content max-w-[1120px]">
+      <div className="mb-4 flex flex-wrap items-center gap-2.5">
         <div>
-          <div className="text-[19px] font-semibold tracking-[-0.015em] text-text-main">
-            Test plans
-          </div>
+          <h1 className="qm-page-title">Test plans</h1>
           <div className="text-[13px] text-text-muted mt-[2px]">
             Curated sets of cases you run together each cycle
           </div>
@@ -115,7 +113,7 @@ export function TestPlansList({ initialPlans, code }: TestPlansListProps) {
           <Search size={17} className="text-text-faint shrink-0" />
           <input
             type="text"
-            placeholder="Search plans"
+            placeholder="Search plans" aria-label="Search plans"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-transparent outline-none text-text-main placeholder:text-text-faint"
@@ -138,7 +136,7 @@ export function TestPlansList({ initialPlans, code }: TestPlansListProps) {
                   setSortBy("newest");
                   setShowFilters(false);
                 }}
-                className={`w-full text-left px-3 py-1.5 text-[12.5px] ${sortBy === "newest" ? "bg-primary-light text-primary font-medium" : "text-text-muted hover:bg-surface-hover hover:text-text-main"}`}
+                className={`w-full text-left px-3 py-1.5 text-[12.5px] ${sortBy === "newest" ? "bg-primary-light text-primary-text font-medium" : "text-text-muted hover:bg-surface-hover hover:text-text-main"}`}
               >
                 Recent
               </button>
@@ -147,7 +145,7 @@ export function TestPlansList({ initialPlans, code }: TestPlansListProps) {
                   setSortBy("oldest");
                   setShowFilters(false);
                 }}
-                className={`w-full text-left px-3 py-1.5 text-[12.5px] ${sortBy === "oldest" ? "bg-primary-light text-primary font-medium" : "text-text-muted hover:bg-surface-hover hover:text-text-main"}`}
+                className={`w-full text-left px-3 py-1.5 text-[12.5px] ${sortBy === "oldest" ? "bg-primary-light text-primary-text font-medium" : "text-text-muted hover:bg-surface-hover hover:text-text-main"}`}
               >
                 Oldest
               </button>
@@ -169,14 +167,14 @@ export function TestPlansList({ initialPlans, code }: TestPlansListProps) {
         {filteredPlans.map((p) => (
           <div
             key={p.id}
-            className="flex items-center gap-[16px] bg-surface border border-border rounded-[13px] p-[15px_18px] shadow-sm hover:shadow-md transition-shadow group cursor-pointer"
+            className="qm-card flex flex-wrap items-center gap-x-3 gap-y-2 p-3 sm:p-4 hover:shadow-md transition-shadow group cursor-pointer"
             onClick={() => router.push(`/projects/${code}/plans/${p.id}`)}
           >
-            <div className="w-[38px] h-[38px] rounded-[10px] bg-primary-light text-primary flex items-center justify-center shrink-0">
+            <div className="w-[38px] h-[38px] rounded-[10px] bg-primary-light text-primary-text flex items-center justify-center shrink-0">
               <BadgeCheck size={21} />
             </div>
 
-            <div className="flex-1 min-w-0">
+            <div className="min-w-0 flex-[1_1_150px]">
               <div className="text-[14px] font-semibold text-text-main">
                 {p.title}
               </div>
@@ -185,7 +183,7 @@ export function TestPlansList({ initialPlans, code }: TestPlansListProps) {
               </div>
             </div>
 
-            <div className="flex gap-[24px] shrink-0">
+            <div className="flex w-full shrink-0 gap-3 sm:w-auto sm:gap-5">
               <div className="text-right">
                 <div className="text-[14px] font-bold tabular-nums text-text-main">
                   {p._count?.testCases || 0}
@@ -206,13 +204,13 @@ export function TestPlansList({ initialPlans, code }: TestPlansListProps) {
               </div>
             </div>
 
-            <div className="flex gap-[4px] shrink-0">
+            <div className="ml-auto flex gap-[4px] shrink-0">
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   router.push(`/projects/${code}/runs/create?plan=${p.id}`);
                 }}
-                className="w-[32px] h-[32px] rounded-[8px] shadow-[inset_0_0_0_1px_var(--border-color)] flex items-center justify-center text-primary hover:bg-primary-light transition-colors"
+                className="w-[32px] h-[32px] rounded-[8px] shadow-[inset_0_0_0_1px_var(--border-color)] flex items-center justify-center text-primary-text hover:bg-primary-light transition-colors"
                 title="Start run"
               >
                 <Play size={18} />
@@ -265,7 +263,7 @@ export function TestPlansList({ initialPlans, code }: TestPlansListProps) {
           <div className="text-[11px] font-semibold tracking-[0.06em] uppercase text-text-faint mb-[8px]">
             Empty state
           </div>
-          <div className="bg-surface border border-border rounded-[13px] shadow-sm p-[36px] flex items-center gap-[30px]">
+          <div className="bg-surface border border-border rounded-[13px] shadow-sm flex flex-wrap items-center gap-4 p-4 sm:p-8">
             <div className="flex-1">
               <div className="text-[16px] font-semibold text-text-main">
                 Plan a test cycle once, run it every release

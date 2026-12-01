@@ -126,10 +126,10 @@ export default function EnvironmentsPage() {
   }
 
   return (
-    <div className="w-full max-w-[840px] mx-auto p-[20px_22px] antialiased font-sans">
+    <div className="qm-content max-w-[840px]">
       <div className="flex items-center gap-[12px] mb-[16px]">
         <div>
-          <div className="text-[19px] font-semibold tracking-[-0.015em] text-text-main">Environments</div>
+          <h1 className="qm-page-title">Environments</h1>
           <div className="text-[13px] text-text-muted mt-[2px]">Targets that test runs execute against</div>
         </div>
         <div className="flex-1" />
@@ -180,11 +180,11 @@ export default function EnvironmentsPage() {
       {isDrawerOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center pt-[70px]" style={{ background: "color(display-p3 0 0 0 / 0.4)" }} onClick={() => setIsDrawerOpen(false)}>
           <div 
-            className="w-[400px] bg-surface border border-border rounded-[15px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+            className="w-full max-w-[400px] bg-surface border border-border rounded-[15px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center gap-[10px] p-[18px_20px_0]">
-              <div className="w-[34px] h-[34px] rounded-[9px] bg-primary-soft text-primary flex items-center justify-center">
+              <div className="w-[34px] h-[34px] rounded-[9px] bg-primary-soft text-primary-text flex items-center justify-center">
                 <Server size={19} />
               </div>
               <div className="text-[15.5px] font-semibold text-text-main">

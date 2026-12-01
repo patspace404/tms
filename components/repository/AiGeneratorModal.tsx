@@ -238,7 +238,7 @@ export function AiGeneratorModal({
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-surface w-[800px] max-h-[90vh] rounded-xl shadow-2xl overflow-hidden border border-border flex flex-col animate-in zoom-in-95 duration-200">
+      <div className="bg-surface w-full max-w-[800px] max-h-[90vh] rounded-xl shadow-2xl overflow-hidden border border-border flex flex-col animate-in zoom-in-95 duration-200">
         <div className="px-6 py-4 border-b border-border flex justify-between items-center bg-background shrink-0">
           <div className="flex items-center space-x-2 text-text-main">
             <Sparkles className="text-warning" size={20} />
@@ -338,7 +338,7 @@ export function AiGeneratorModal({
                         />
                         <button
                           onClick={() => fileInputRef.current?.click()}
-                          className="text-xs font-medium text-primary hover:text-blue-700 flex items-center transition-colors"
+                          className="text-xs font-medium text-primary-text hover:text-blue-700 flex items-center transition-colors"
                         >
                           <Upload size={14} className="mr-1" /> Import File
                         </button>
@@ -414,7 +414,7 @@ export function AiGeneratorModal({
                 {activeTab === "JIRA" && (
                   <div className="flex flex-col h-full justify-center">
                     <div className="bg-background border border-border p-8 rounded-xl shadow-sm max-w-lg w-full mx-auto text-center">
-                      <div className="w-16 h-16 bg-blue-500/10 text-primary rounded-2xl flex items-center justify-center mx-auto mb-6">
+                      <div className="w-16 h-16 bg-blue-500/10 text-primary-text rounded-2xl flex items-center justify-center mx-auto mb-6">
                         <Ticket size={32} />
                       </div>
                       <h3 className="text-lg font-bold text-text-main mb-2">
@@ -485,7 +485,7 @@ export function AiGeneratorModal({
                     want to keep.
                   </p>
                 </div>
-                <div className="text-sm font-medium text-primary bg-primary/10 px-3 py-1 rounded-full">
+                <div className="text-sm font-medium text-primary-text bg-primary/10 px-3 py-1 rounded-full">
                   {selectedIndices.size} selected
                 </div>
               </div>
@@ -539,7 +539,7 @@ export function AiGeneratorModal({
                                 </div>
                               ))}
                             {tc.steps?.length > 2 && (
-                              <div className="text-xs text-primary font-medium">
+                              <div className="text-xs text-primary-text font-medium">
                                 + {tc.steps.length - 2} more steps
                               </div>
                             )}

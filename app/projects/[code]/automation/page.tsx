@@ -276,7 +276,7 @@ export default function AutomationPage({ params }: { params: Promise<{ code: str
     if (pipeline.lastRun.status === "ACTIVE") {
       return {
         Icon: PlayCircle,
-        className: "text-primary",
+        className: "text-primary-text",
         text: formatRelativeTime(pipeline.lastRun.createdAt),
       };
     }
@@ -307,11 +307,11 @@ export default function AutomationPage({ params }: { params: Promise<{ code: str
   const pendingCasesCount = cases.filter(c => c.automationStatus === "TO_BE_AUTOMATED").length;
 
   return (
-    <div className="w-full max-w-[1120px] mx-auto p-[20px_22px] antialiased font-sans pb-20">
+    <div className="qm-content max-w-[1120px] pb-20">
       
       <div className="flex items-center gap-[12px] mb-[16px]">
         <div>
-          <div className="text-[19px] font-semibold tracking-[-0.015em] text-text-main">Automation</div>
+          <h1 className="qm-page-title">Automation</h1>
           <div className="text-[13px] text-text-muted mt-[2px]">Scheduled pipelines and CI integration</div>
         </div>
         <div className="flex-1" />
@@ -376,8 +376,8 @@ export default function AutomationPage({ params }: { params: Promise<{ code: str
       </div>
 
       {/* pipelines table */}
-      <div className="bg-surface border border-border rounded-[13px] shadow-sm overflow-hidden">
-        <div className="grid grid-cols-[1.6fr_1fr_90px_130px_70px] gap-[14px] p-[10px_18px] text-[10.5px] font-semibold tracking-[0.06em] uppercase text-text-faint border-b border-border bg-surface-hover/30">
+      <div className="qm-card qm-table-scroll" role="region" aria-label="Automation schedules" tabIndex={0}>
+        <div className="grid min-w-[630px] grid-cols-[1.6fr_1fr_90px_130px_70px] gap-[14px] p-[10px_18px] qm-table-heading border-b border-border bg-surface-hover/30">
           <div>Pipeline</div>
           <div>Schedule</div>
           <div>State</div>
@@ -392,7 +392,7 @@ export default function AutomationPage({ params }: { params: Promise<{ code: str
           const isDeleting = pipelineAction?.id === p.id && pipelineAction?.type === "delete";
 
           return (
-          <div key={p.id} className="grid grid-cols-[1.6fr_1fr_90px_130px_70px] gap-[14px] p-[13px_18px] items-center border-b border-border last:border-0 hover:bg-surface-hover transition-colors">
+          <div key={p.id} className="grid min-w-[630px] grid-cols-[1.6fr_1fr_90px_130px_70px] gap-[14px] p-[13px_18px] items-center border-b border-border last:border-0 hover:bg-surface-hover transition-colors">
             <div className="flex items-center gap-[11px] min-w-0">
               <div className="w-[32px] h-[32px] rounded-[9px] bg-surface-2 flex items-center justify-center shrink-0">
                 <Zap size={18} className="text-text-muted" />
@@ -424,7 +424,7 @@ export default function AutomationPage({ params }: { params: Promise<{ code: str
               <button
                 onClick={() => handleRunPipeline(p)}
                 disabled={!p.isActive || isRunning || isDeleting}
-                className="w-[30px] h-[30px] rounded-[8px] flex items-center justify-center text-primary hover:bg-primary-soft transition-colors disabled:opacity-40 disabled:hover:bg-transparent"
+                className="w-[30px] h-[30px] rounded-[8px] flex items-center justify-center text-primary-text hover:bg-primary-soft transition-colors disabled:opacity-40 disabled:hover:bg-transparent"
                 title={p.isActive ? "Run now" : "Activate pipeline before running"}
               >
                 {isRunning ? <RefreshCw size={17} className="animate-spin" /> : <Play size={17} />}
@@ -451,7 +451,7 @@ export default function AutomationPage({ params }: { params: Promise<{ code: str
       {isPipelineModalOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center pt-[64px]" style={{ background: "color(display-p3 0 0 0 / 0.4)" }} onClick={() => setIsPipelineModalOpen(false)}>
           <div 
-            className="w-[440px] bg-surface border border-border rounded-[15px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+            className="w-full max-w-[440px] bg-surface border border-border rounded-[15px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center gap-[10px] p-[18px_20px_0]">

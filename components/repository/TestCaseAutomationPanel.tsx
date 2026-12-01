@@ -274,7 +274,7 @@ export function TestCaseAutomationPanel({
     <div className="bg-surface p-6 rounded-xl border border-border shadow-[0_2px_10px_rgba(0,0,0,0.02)] transition-colors mt-6">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center">
-          <Terminal className="text-primary mr-2" size={18} />
+          <Terminal className="text-primary-text mr-2" size={18} />
           <h3 className="text-sm font-bold text-text-main">
             Automation Script (Playwright)
           </h3>
@@ -560,7 +560,7 @@ export function TestCaseAutomationPanel({
             </button>
             <button
               onClick={handleExplore}
-              className="px-3 py-1.5 bg-primary/10 border border-primary/20 rounded-md text-xs font-semibold text-primary hover:bg-primary/20 flex items-center shadow-sm disabled:opacity-50"
+              className="px-3 py-1.5 bg-primary/10 border border-primary/20 rounded-md text-xs font-semibold text-primary-text hover:bg-primary/20 flex items-center shadow-sm disabled:opacity-50"
               disabled={isGenerating || isExploring}
             >
               {isExploring ? (

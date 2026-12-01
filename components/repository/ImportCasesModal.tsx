@@ -76,7 +76,7 @@ export function ImportCasesModal({
         </header>
 
         <div className="p-6 space-y-5">
-          <div className="bg-primary-light border border-primary/20 text-primary text-sm p-4 rounded-lg">
+          <div className="bg-primary-light border border-primary/20 text-primary-text text-sm p-4 rounded-lg">
             <div className="flex items-start">
               <HelpCircle size={15} className="mr-2 mt-[1px] shrink-0" />
               <span>
@@ -156,7 +156,7 @@ export function ImportCasesModal({
               type="checkbox"
               checked={replaceMatching}
               onChange={(e) => setReplaceMatching(e.target.checked)}
-              className="w-4 h-4 text-primary border-text-muted rounded focus:ring-blue-500"
+              className="w-4 h-4 text-primary-text border-text-muted rounded focus:ring-blue-500"
             />
             <span className="text-sm text-text-main">
               Replace matching test cases

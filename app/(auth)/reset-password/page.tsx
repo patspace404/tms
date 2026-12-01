@@ -141,7 +141,7 @@ function ResetPasswordContent() {
           title="Password updated"
           subtitle="Redirecting you to sign in…"
         />
-        <Loader2 className="animate-spin text-primary mt-2" size={20} />
+        <Loader2 className="animate-spin text-primary-text mt-2" size={20} />
       </div>
     );
   }

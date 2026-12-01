@@ -93,7 +93,7 @@ export default function ProfilePage() {
   if (!session) {
     return (
       <div className="flex justify-center p-12">
-        <Loader2 className="animate-spin text-primary" />
+        <Loader2 className="animate-spin text-primary-text" />
       </div>
     );
   }
@@ -105,13 +105,13 @@ export default function ProfilePage() {
   return (
     <form
       onSubmit={handleUpdateProfile}
-      className="flex min-h-[600px] w-full flex-col bg-background text-[14px] leading-[1.45] text-text-main antialiased font-sans"
+      className="flex min-h-dvh w-full flex-col bg-background text-[14px] leading-[1.45] text-text-main antialiased font-sans"
     >
       {/* header — contents share the body's centred column so the title lines
           up with the cards instead of hugging the edge on a wide window */}
       <div className="border-b border-border bg-surface">
         <div className="mx-auto w-full max-w-[560px] p-[18px_22px]">
-          <div className="text-[18px] font-semibold tracking-[-0.01em]">Profile</div>
+          <h1 className="qm-page-title">Profile</h1>
           <div className="mt-0.5 text-[13px] text-text-muted">Manage your account and sign-in details</div>
         </div>
       </div>
@@ -137,7 +137,7 @@ export default function ProfilePage() {
           )}
 
           {/* avatar block */}
-          <div className="flex items-center gap-[18px] rounded-[13px] border border-border bg-surface p-[18px_20px] shadow-sm">
+          <div className="flex items-center gap-[18px] qm-card p-[18px_20px] shadow-sm">
             <div className="flex h-[64px] w-[64px] items-center justify-center rounded-full bg-primary-soft text-[24px] font-bold text-primary-text">
               {initials}
             </div>
@@ -151,7 +151,7 @@ export default function ProfilePage() {
           </div>
 
           {/* account fields */}
-          <div className="flex flex-col gap-[16px] rounded-[13px] border border-border bg-surface p-[20px] shadow-sm">
+          <div className="flex flex-col gap-[16px] qm-card p-[20px] shadow-sm">
             <div className="text-[13px] font-semibold">Account</div>
             <div>
               <label className="mb-[7px] block text-[12.5px] text-text-muted">Display name</label>
@@ -179,7 +179,7 @@ export default function ProfilePage() {
           </div>
 
           {/* change password */}
-          <div className="flex flex-col gap-[16px] rounded-[13px] border border-border bg-surface p-[20px] shadow-sm">
+          <div className="flex flex-col gap-[16px] qm-card p-[20px] shadow-sm">
             <div>
               <div className="text-[13px] font-semibold">Change password</div>
               <div className="mt-0.5 text-[12px] text-text-faint">
@@ -199,7 +199,7 @@ export default function ProfilePage() {
                 />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-[12px]">
+            <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className="mb-[7px] block text-[12.5px] text-text-muted">New password</label>
                 <input

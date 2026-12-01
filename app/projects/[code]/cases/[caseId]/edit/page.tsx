@@ -331,16 +331,16 @@ export default function TestCaseEditor() {
       className="flex-1 overflow-y-auto bg-surface-hover pb-20"
     >
       {/* Sticky Header */}
-      <header className="sticky top-0 z-10 bg-surface border-b border-border px-8 py-4 flex items-center justify-between">
+      <header className="sticky top-0 z-10 bg-surface border-b border-border flex flex-wrap items-center justify-between gap-2 p-3 sm:px-7 sm:py-4">
         <div className="flex items-center space-x-4">
           <button
             type="button"
             onClick={() => router.back()}
-            className="p-2 hover:bg-surface-hover rounded-xl transition-colors hover:text-primary"
+            className="p-2 hover:bg-surface-hover rounded-xl transition-colors hover:text-primary-text"
           >
             <X size={20} className="text-text-muted" />
           </button>
-          <h1 className="text-xl font-semibold text-text-main">
+          <h1 className="qm-page-title">
             Edit test case{caseCode ? ` · ${caseCode}` : ""}
           </h1>
         </div>
@@ -359,7 +359,7 @@ export default function TestCaseEditor() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto mt-8 px-4 space-y-6">
+      <main className="mx-auto mt-4 max-w-5xl space-y-4 px-3 sm:mt-7 sm:px-4">
         {/* Basic Information Card */}
         <section className="bg-surface rounded-2xl border border-border/80 shadow-premium p-6 space-y-6">
           <div>
@@ -602,7 +602,7 @@ export default function TestCaseEditor() {
                           {...register(`customFields.${field.id}`, {
                             required: field.isRequired ? "Required" : false,
                           })}
-                          className="w-4 h-4 rounded border-text-muted text-primary focus:ring-blue-500"
+                          className="w-4 h-4 rounded border-text-muted text-primary-text focus:ring-blue-500"
                         />
                       </div>
                     )}
@@ -637,7 +637,7 @@ export default function TestCaseEditor() {
                   className="flex items-center justify-between px-3 py-2 bg-surface-hover/50 border border-border/80 rounded-xl"
                 >
                   <div className="flex items-center gap-2 overflow-hidden">
-                    <FileIcon size={14} className="text-primary shrink-0" />
+                    <FileIcon size={14} className="text-primary-text shrink-0" />
                     <span className="text-[12.5px] text-text-main truncate">
                       {file.originalName}
                     </span>
@@ -699,7 +699,7 @@ export default function TestCaseEditor() {
             <button
               type="button"
               onClick={() => append({ action: "", expectedResult: "" })}
-              className="flex-1 py-3 border-2 border-dashed border-border rounded-xl text-text-muted hover:border-blue-400 hover:text-primary hover:bg-blue-50/50 transition-all flex items-center justify-center font-medium text-sm"
+              className="flex-1 py-3 border-2 border-dashed border-border rounded-xl text-text-muted hover:border-blue-400 hover:text-primary-text hover:bg-blue-50/50 transition-all flex items-center justify-center font-medium text-sm"
             >
               <Plus size={18} className="mr-2" />
               Add step
@@ -707,7 +707,7 @@ export default function TestCaseEditor() {
             <button
               type="button"
               onClick={openSharedStepsModal}
-              className="flex-1 py-3 border-2 border-dashed border-border rounded-xl text-text-muted hover:border-blue-400 hover:text-primary hover:bg-blue-50/50 transition-all flex items-center justify-center font-medium text-sm"
+              className="flex-1 py-3 border-2 border-dashed border-border rounded-xl text-text-muted hover:border-blue-400 hover:text-primary-text hover:bg-blue-50/50 transition-all flex items-center justify-center font-medium text-sm"
             >
               <Plus size={18} className="mr-2" />
               Insert Shared Step

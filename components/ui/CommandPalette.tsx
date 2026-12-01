@@ -229,7 +229,7 @@ export function CommandPalette() {
                     <span className="block text-sm font-medium text-text-main truncate">{c.label}</span>
                     {c.hint && <span className="block text-xs text-text-muted truncate">{c.hint}</span>}
                   </span>
-                  {i === active && <CornerDownLeft size={14} className="text-primary shrink-0" />}
+                  {i === active && <CornerDownLeft size={14} className="text-primary-text shrink-0" />}
                 </button>
               );
             })

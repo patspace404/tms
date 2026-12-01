@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
-import { useState, useEffect } from "react";
-import { cn } from "@/lib/utils";
+import { useState, useEffect, useRef } from "react";
 import { Search, User, LogOut, KeyRound, BookOpen } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/ui/CommandPalette";
 import NotificationDropdown from "@/components/layout/NotificationDropdown";
 import { initialsOf } from "@/lib/initials";
 import { BrandTile } from "@/components/ui/BrandMark";
+import styles from "./TopNav.module.css";
 
 const NAV_LINKS = [
   { name: "Projects", href: "/projects" },
@@ -24,6 +24,7 @@ export function TopNav() {
   const pathname = usePathname();
   const { data: session } = useSession();
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const accountButton = useRef<HTMLButtonElement>(null);
   const [logoUrl, setLogoUrl] = useState<string>("");
 
   useEffect(() => {
@@ -31,6 +32,17 @@ export function TopNav() {
     document.addEventListener("click", close);
     return () => document.removeEventListener("click", close);
   }, []);
+
+  useEffect(() => {
+    if (!dropdownOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setDropdownOpen(false);
+      accountButton.current?.focus();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [dropdownOpen]);
 
   // Pull the custom workspace logo (if any) once on mount, and update live when
   // the settings page reports a change.
@@ -55,10 +67,10 @@ export function TopNav() {
     name?.includes("@") ? initialsOf(null, name) : initialsOf(name);
 
   return (
-    <header className="relative z-50 w-full shrink-0 bg-surface border-b border-border">
-      <div data-slot="top-nav" className="flex h-[52px] items-center gap-5 px-[18px]">
+    <header className={`relative z-50 w-full shrink-0 ${styles.header}`}>
+      <div data-slot="top-nav" className={styles.bar}>
         {/* Left: Logo */}
-        <Link href="/projects" className="group flex items-center gap-[9px]">
+        <Link href="/projects" className={styles.brand}>
           {logoUrl ? (
             <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center overflow-hidden rounded-[8px] bg-primary text-primary-fg">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -73,20 +85,15 @@ export function TopNav() {
         </Link>
 
         {/* Center: Nav */}
-        <nav aria-label="Main navigation" className="ml-[6px] flex items-center gap-[2px]">
+        <nav aria-label="Main navigation" className={styles.nav}>
           {NAV_LINKS.map(({ name, href }) => {
-            const isActive = pathname.startsWith(href);
+            const isActive = pathname === href || pathname.startsWith(`${href}/`);
             return (
               <Link
                 key={name}
                 href={href}
                 aria-current={isActive ? "page" : undefined}
-                className={cn(
-                  "rounded-[8px] px-[11px] py-1.5 text-[14px] transition-colors duration-150",
-                  isActive
-                    ? "bg-primary-light font-semibold text-primary-text"
-                    : "font-medium text-text-muted hover:bg-surface-hover hover:text-text-main",
-                )}
+
               >
                 {name}
               </Link>
@@ -94,13 +101,12 @@ export function TopNav() {
           })}
         </nav>
 
-        <div data-slot="top-nav-spacer" className="flex-1"></div>
-
         {/* Right: Search + Avatar */}
-        <div data-slot="top-nav-actions" className="flex items-center gap-2">
+        <div data-slot="top-nav-actions" className={styles.actions}>
           <button
+            type="button"
             onClick={() => window.dispatchEvent(new Event("open-command-palette"))}
-            className="flex h-[34px] min-w-[220px] items-center gap-[8px] rounded-[9px] border border-border bg-surface-hover px-[12px] pr-[10px] text-text-faint transition-colors hover:border-border-strong hover:text-text-muted"
+            className={`flex items-center gap-[8px] rounded-[9px] px-[12px] pr-[10px] text-text-faint hover:text-text-muted ${styles.search}`}
             aria-label="Open command palette"
           >
             <Search size={18} />
@@ -116,6 +122,7 @@ export function TopNav() {
 
           <div className="relative flex items-center ml-1">
             <button
+              ref={accountButton}
               type="button"
               aria-label="Account menu"
               aria-expanded={dropdownOpen}

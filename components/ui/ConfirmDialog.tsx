@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 
 interface ConfirmDialogProps {
@@ -29,42 +29,69 @@ export function ConfirmDialog({
   const inputRef = useRef<HTMLInputElement>(null);
   const [typed, setTyped] = useState("");
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const messageId = useId();
+  const inputId = useId();
   const matched = !confirmationText || typed === confirmationText;
 
-  // Esc to cancel, Enter to confirm (only when the typed text matches).
-  // Focus the input when text confirmation is required, else the confirm button.
   useEffect(() => {
-    if (confirmationText) inputRef.current?.focus();
-    else confirmRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCancel();
-      else if (e.key === "Enter" && matched) onConfirm();
+    const previousFocus = document.activeElement;
+    const control = confirmationText ? inputRef.current : confirmRef.current;
+    control?.focus();
+    return () => {
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+        previousFocus.focus();
+      }
     };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onConfirm, onCancel, matched, confirmationText]);
+  }, [confirmationText]);
 
   const colors =
     variant === "danger"
       ? {
           bg: "bg-danger-soft",
           icon: "text-danger",
-          btn: "bg-danger hover:bg-danger/90",
+          btn: "bg-danger-action hover:bg-danger-action/90",
         }
       : {
           bg: "bg-warning-soft",
           icon: "text-warning",
-          btn: "bg-warning hover:bg-warning/90 text-[var(--neutral-950)]",
+          btn: "bg-warning-action hover:bg-warning-action/90",
         };
 
   return (
     <div
-      className="fixed inset-0 bg-black/40 z-[200] flex items-center justify-center p-4"
+      className="fixed inset-0 bg-[var(--bg-overlay)] z-[200] flex items-center justify-center p-4"
       onClick={onCancel}
     >
       <div
-        className="bg-surface rounded-xl shadow-xl w-full max-w-sm p-6"
-        onClick={(e) => e.stopPropagation()}
+        ref={dialogRef}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={messageId}
+        className="qm-panel w-full max-w-sm p-5 sm:p-6"
+        onClick={(event) => event.stopPropagation()}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.stopPropagation();
+            onCancel();
+          } else if (event.key === "Enter" && event.target === inputRef.current && matched) {
+            event.preventDefault();
+            onConfirm();
+          } else if (event.key === "Tab") {
+            const focusable = dialogRef.current?.querySelectorAll<HTMLElement>("input, button:not([disabled])");
+            const first = focusable?.[0];
+            const last = focusable?.[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first && last) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && document.activeElement === last && first) {
+              event.preventDefault();
+              first.focus();
+            }
+          }
+        }}
       >
         <div className="flex items-start gap-3 mb-5">
           <div
@@ -73,19 +100,20 @@ export function ConfirmDialog({
             <AlertTriangle size={18} className={colors.icon} />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-text-main mb-1">
+            <h3 id={titleId} className="mb-1 text-[16px] font-semibold text-text-main">
               {title}
             </h3>
-            <p className="text-sm text-text-muted">{message}</p>
+            <p id={messageId} className="text-sm text-text-muted">{message}</p>
           </div>
         </div>
         {confirmationText && (
           <div className="mb-5">
-            <p className="text-xs text-text-muted mb-1.5">
+            <label htmlFor={inputId} className="mb-1.5 block text-xs text-text-muted">
               Type <span className="font-semibold text-text-main">{confirmationText}</span> to confirm
-            </p>
+            </label>
             <input
               ref={inputRef}
+              id={inputId}
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
               autoComplete="off"
@@ -96,12 +124,14 @@ export function ConfirmDialog({
         )}
         <div className="flex justify-end gap-2">
           <button
+            type="button"
             onClick={onCancel}
             className="px-4 py-2 text-sm font-semibold text-text-muted bg-surface-hover hover:bg-skip-soft rounded-lg transition-colors"
           >
             {cancelLabel}
           </button>
           <button
+            type="button"
             ref={confirmRef}
             onClick={onConfirm}
             disabled={!matched}

@@ -386,7 +386,7 @@ export function MembersListClient({
         </div>
         
         {groupsLoading ? (
-          <div className="p-8 flex justify-center text-primary"><Loader2 size={20} className="animate-spin" /></div>
+          <div className="p-8 flex justify-center text-primary-text"><Loader2 size={20} className="animate-spin" /></div>
         ) : filteredGroups.length === 0 ? (
           <div className="p-8 text-center text-text-muted text-[13px]">No groups found.</div>
         ) : (
@@ -434,7 +434,7 @@ export function MembersListClient({
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center pt-[64px]" style={{ background: "color(display-p3 0 0 0 / 0.4)" }} onClick={resetModal}>
           <div 
-            className="w-[440px] bg-surface border border-border rounded-[15px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+            className="w-full max-w-[440px] bg-surface border border-border rounded-[15px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-[10px] p-[18px_20px_0] mb-[16px]">

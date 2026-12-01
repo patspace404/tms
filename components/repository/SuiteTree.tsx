@@ -253,7 +253,7 @@ const SuiteItem = ({
                   if (!isOpen) toggleSuite(suite.id);
                   onAddChild(suite.id);
                 }}
-                className="p-0.5 hover:text-primary transition-colors mx-1"
+                className="p-0.5 hover:text-primary-text transition-colors mx-1"
                 title="Add child suite"
               >
                 <Plus size={14} />
@@ -263,7 +263,7 @@ const SuiteItem = ({
                   e.stopPropagation();
                   startRename();
                 }}
-                className="p-0.5 hover:text-primary transition-colors mx-1"
+                className="p-0.5 hover:text-primary-text transition-colors mx-1"
                 title="Rename suite (or double-click the name)"
               >
                 <Pencil size={14} />
@@ -902,8 +902,7 @@ export const SuiteTree = ({
 
   return (
     <div
-      className="flex flex-col h-full bg-surface transition-colors border-r"
-      style={{ borderColor: "var(--border)" }}
+      className="flex max-h-[25dvh] flex-col bg-surface transition-colors border-b md:h-full md:max-h-none border-border md:border-r md:border-b-0"
     >
       <div
         className="px-[14px] pt-[13px] pb-[10px] flex justify-between items-center shrink-0"
@@ -932,7 +931,7 @@ export const SuiteTree = ({
           )}
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto pb-2">
         {suiteTree.map((suite) => (
           <SuiteItem
             key={suite.id}
@@ -987,7 +986,7 @@ export const SuiteTree = ({
         )}
       </div>
       
-      <div className="mt-auto px-[14px] py-[12px] border-t border-border flex items-center gap-[7px] text-[12px] text-text-faint">
+      <div className="mt-auto hidden px-[14px] py-[12px] border-t border-border md:flex items-center gap-[7px] text-[12px] text-text-faint">
         <svg
           className="w-4 h-4"
           viewBox="0 0 24 24"

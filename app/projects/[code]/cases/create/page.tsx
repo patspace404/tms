@@ -183,20 +183,21 @@ function CreateCaseContent({
       <div className="flex items-center gap-[12px] px-[20px] py-[14px] bg-surface border-b border-border shrink-0">
         <button type="button" onClick={() => router.back()} className="text-[13px] text-text-faint hover:text-text-main transition-colors">Repository</button>
         <ChevronRight size={16} className="text-text-faint" />
-        <span className="text-[14px] font-semibold">New test case</span>
+        <h1 className="text-[16px] font-semibold">New test case</h1>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex-1 overflow-hidden flex flex-col min-h-0">
-        <div className="flex-1 grid gap-0 overflow-hidden" style={{ gridTemplateColumns: '1fr 320px' }}>
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-0 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_300px] lg:overflow-hidden">
           
           {/* Main Form Area */}
-          <div className="p-[26px] overflow-y-auto">
-            <div className="max-w-[620px] flex flex-col gap-[22px]">
+          <div className="min-w-0 p-4 sm:p-6 lg:overflow-y-auto">
+            <div className="mx-auto flex w-full max-w-[720px] flex-col gap-5">
               
               {/* Title */}
               <div>
-                <label className="block text-[13px] text-text-muted mb-[7px]">Title</label>
+                <label htmlFor="case-title" className="block text-[13px] text-text-muted mb-[7px]">Title</label>
                 <input
+                  id="case-title"
                   {...register("title", { required: "Title is required" })}
                   placeholder="e.g., Apply promo code at checkout"
                   className={cn(
@@ -210,8 +211,9 @@ function CreateCaseContent({
 
               {/* Description */}
               <div>
-                <label className="block text-[13px] text-text-muted mb-[7px]">Description</label>
+                <label htmlFor="case-description" className="block text-[13px] text-text-muted mb-[7px]">Description</label>
                 <textarea
+                  id="case-description"
                   {...register("description")}
                   placeholder="Verify the best single discount is applied..."
                   className="w-full min-h-[74px] p-[11px_14px] rounded-[11px] bg-surface text-[13.5px] text-text-main leading-[1.55] outline-none shadow-[inset_0_0_0_1px_var(--border)] focus:shadow-[inset_0_0_0_1px_var(--primary)] focus:ring-2 focus:ring-primary/20 transition-colors resize-y"
@@ -220,8 +222,9 @@ function CreateCaseContent({
 
               {/* Preconditions */}
               <div>
-                <label className="block text-[13px] text-text-muted mb-[7px]">Preconditions</label>
+                <label htmlFor="case-preconditions" className="block text-[13px] text-text-muted mb-[7px]">Preconditions</label>
                 <textarea
+                  id="case-preconditions"
                   {...register("preconditions")}
                   placeholder="Cart has 2 items ($96.00)..."
                   className="w-full min-h-[48px] p-[11px_14px] rounded-[11px] bg-surface text-[13.5px] text-text-main leading-[1.55] outline-none shadow-[inset_0_0_0_1px_var(--border)] focus:shadow-[inset_0_0_0_1px_var(--primary)] focus:ring-2 focus:ring-primary/20 transition-colors resize-y"
@@ -230,8 +233,9 @@ function CreateCaseContent({
 
               {/* Postconditions */}
               <div>
-                <label className="block text-[13px] text-text-muted mb-[7px]">Postconditions</label>
+                <label htmlFor="case-postconditions" className="block text-[13px] text-text-muted mb-[7px]">Postconditions</label>
                 <textarea
+                  id="case-postconditions"
                   {...register("postconditions")}
                   placeholder="Cart is emptied and the order appears in history..."
                   className="w-full min-h-[48px] p-[11px_14px] rounded-[11px] bg-surface text-[13.5px] text-text-main leading-[1.55] outline-none shadow-[inset_0_0_0_1px_var(--border)] focus:shadow-[inset_0_0_0_1px_var(--primary)] focus:ring-2 focus:ring-primary/20 transition-colors resize-y"
@@ -242,22 +246,23 @@ function CreateCaseContent({
               <div>
                 <div className="flex items-center justify-between mb-[10px]">
                   <label className="text-[13px] text-text-muted font-semibold">Steps</label>
-                  <button type="button" onClick={openSharedStepsModal} className="flex items-center gap-[5px] text-[12px] font-semibold text-[var(--primary-text)] hover:text-primary transition-colors">
+                  <button type="button" onClick={openSharedStepsModal} className="flex items-center gap-[5px] text-[12px] font-semibold text-[var(--primary-text)] hover:text-primary-text transition-colors">
                     <Link2 size={16} />
                     Insert shared steps
                   </button>
                 </div>
                 <div className="border border-border rounded-[12px] overflow-hidden">
-                  <div className="grid gap-[10px] p-[8px_12px] bg-surface-hover text-[10.5px] font-semibold tracking-[0.05em] uppercase text-text-faint" style={{ gridTemplateColumns: '34px 1fr 1fr 32px' }}>
+                  <div className="grid gap-[10px] p-[8px_12px] bg-surface-hover qm-table-heading grid-cols-[24px_minmax(0,1fr)_minmax(0,1fr)_28px]">
                     <div>#</div><div>Action</div><div>Expected result</div><div></div>
                   </div>
                   {fields.map((field, index) => (
-                    <div key={field.id} className="grid gap-[10px] p-[10px_12px] items-start border-t border-border bg-surface group" style={{ gridTemplateColumns: '34px 1fr 1fr 32px' }}>
+                    <div key={field.id} className="grid gap-[10px] p-[10px_12px] items-start border-t border-border bg-surface group grid-cols-[24px_minmax(0,1fr)_minmax(0,1fr)_28px]">
                       <div className="w-[22px] h-[22px] rounded-[6px] bg-surface-hover flex items-center justify-center text-[11px] font-bold text-text-muted mt-[4px]">{index + 1}</div>
                       <div>
                         <textarea
                           {...register(`steps.${index}.action` as const, { required: true })}
                           rows={2}
+                          aria-label={`Step ${index + 1} action`}
                           placeholder="Action..."
                           className="w-full text-[12.5px] bg-transparent border-none outline-none resize-none placeholder-text-faint"
                         />
@@ -266,12 +271,13 @@ function CreateCaseContent({
                         <textarea
                           {...register(`steps.${index}.expectedResult` as const)}
                           rows={2}
+                          aria-label={`Step ${index + 1} expected result`}
                           placeholder="Expected..."
                           className="w-full text-[12.5px] text-text-muted bg-transparent border-none outline-none resize-none placeholder-text-faint"
                         />
                       </div>
                       <div className="flex justify-center mt-[4px]">
-                        <button type="button" onClick={() => remove(index)} className="text-text-faint hover:text-danger opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button type="button" onClick={() => remove(index)} aria-label={`Remove step ${index + 1}`} className="text-text-faint hover:text-danger sm:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity">
                           <Trash2 size={16} />
                         </button>
                       </div>
@@ -298,7 +304,7 @@ function CreateCaseContent({
                     {attachments.map((file, idx) => (
                       <div key={idx} className="flex items-center justify-between p-[8px_12px] bg-surface border border-border rounded-[8px]">
                         <div className="flex items-center gap-[8px]">
-                          <FileIcon size={14} className="text-primary" />
+                          <FileIcon size={14} className="text-primary-text" />
                           <span className="text-[12.5px] text-text-main truncate max-w-[200px]">{file.originalName}</span>
                           <span className="text-[11px] text-text-faint">{(file.size / 1024).toFixed(1)} KB</span>
                         </div>
@@ -315,9 +321,9 @@ function CreateCaseContent({
               {customFieldsDef.length > 0 && (
                 <div>
                   <label className="block text-[13px] text-text-muted mb-[11px] font-semibold">Custom fields</label>
-                  <div className="grid grid-cols-2 gap-[14px]">
+                  <div className="grid gap-3 sm:grid-cols-2">
                     {customFieldsDef.map((field) => (
-                      <div key={field.id} className={field.type === "TEXT" ? "col-span-2" : ""}>
+                      <div key={field.id} className={field.type === "TEXT" ? "sm:col-span-2" : ""}>
                         <label className="block text-[12px] text-text-faint mb-[6px]">{field.name}</label>
                         {field.type === "SELECT" && (
                           <div className="relative">
@@ -354,29 +360,30 @@ function CreateCaseContent({
           </div>
 
           {/* Right Meta Rail */}
-          <div className="border-l border-border bg-surface p-[20px_18px] flex flex-col gap-[18px] overflow-y-auto">
+          <aside className="min-w-0 border-t border-border bg-surface p-4 flex flex-col gap-4 lg:border-l lg:border-t-0 lg:overflow-y-auto">
             <div>
               <label className="block text-[12px] text-text-faint mb-[8px]">Priority</label>
               <div className="flex gap-[6px]">
-                <label className="flex-1 flex items-center justify-center gap-[4px] h-[32px] rounded-[8px] text-[12px] font-semibold cursor-pointer has-[:checked]:bg-danger-soft has-[:checked]:text-danger has-[:checked]:shadow-[inset_0_0_0_1px_var(--danger)] text-text-muted shadow-[inset_0_0_0_1px_var(--border)] transition-all">
-                  <input type="radio" value="HIGH" {...register("priority")} className="hidden" />
+                <label className="flex-1 flex items-center justify-center gap-[4px] focus-within:ring-2 focus-within:ring-[var(--ring)] h-[34px] rounded-[8px] text-[12px] font-semibold cursor-pointer has-[:checked]:bg-danger-soft has-[:checked]:text-danger has-[:checked]:shadow-[inset_0_0_0_1px_var(--danger)] text-text-muted shadow-[inset_0_0_0_1px_var(--border)] transition-all">
+                  <input type="radio" value="HIGH" {...register("priority")} className="sr-only" />
                   <ChevronsUp size={15} />High
                 </label>
-                <label className="flex-1 flex items-center justify-center gap-[4px] h-[32px] rounded-[8px] text-[12px] font-medium cursor-pointer has-[:checked]:bg-surface-hover has-[:checked]:text-text-main has-[:checked]:shadow-[inset_0_0_0_1px_var(--border-strong)] text-text-muted shadow-[inset_0_0_0_1px_var(--border)] transition-all">
-                  <input type="radio" value="MEDIUM" {...register("priority")} className="hidden" />
+                <label className="flex-1 flex items-center justify-center gap-[4px] focus-within:ring-2 focus-within:ring-[var(--ring)] h-[34px] rounded-[8px] text-[12px] font-medium cursor-pointer has-[:checked]:bg-surface-hover has-[:checked]:text-text-main has-[:checked]:shadow-[inset_0_0_0_1px_var(--border-strong)] text-text-muted shadow-[inset_0_0_0_1px_var(--border)] transition-all">
+                  <input type="radio" value="MEDIUM" {...register("priority")} className="sr-only" />
                   Med
                 </label>
-                <label className="flex-1 flex items-center justify-center gap-[4px] h-[32px] rounded-[8px] text-[12px] font-medium cursor-pointer has-[:checked]:bg-info-soft has-[:checked]:text-info has-[:checked]:shadow-[inset_0_0_0_1px_var(--info)] text-text-muted shadow-[inset_0_0_0_1px_var(--border)] transition-all">
-                  <input type="radio" value="LOW" {...register("priority")} className="hidden" />
+                <label className="flex-1 flex items-center justify-center gap-[4px] focus-within:ring-2 focus-within:ring-[var(--ring)] h-[34px] rounded-[8px] text-[12px] font-medium cursor-pointer has-[:checked]:bg-info-soft has-[:checked]:text-info has-[:checked]:shadow-[inset_0_0_0_1px_var(--info)] text-text-muted shadow-[inset_0_0_0_1px_var(--border)] transition-all">
+                  <input type="radio" value="LOW" {...register("priority")} className="sr-only" />
                   Low
                 </label>
               </div>
             </div>
 
             <div>
-              <label className="block text-[12px] text-text-faint mb-[8px]">Suite</label>
+              <label htmlFor="case-suiteId" className="block text-[12px] text-text-faint mb-[8px]">Suite</label>
               <div className="relative">
                 <select
+                  id="case-suiteId"
                   {...register("suiteId", { required: "Suite is required" })}
                   className="w-full h-[38px] px-[12px] rounded-[10px] bg-surface shadow-[inset_0_0_0_1px_var(--border)] text-[13px] appearance-none outline-none focus:shadow-[inset_0_0_0_1px_var(--primary)]"
                 >
@@ -389,9 +396,10 @@ function CreateCaseContent({
             </div>
 
             <div>
-              <label className="block text-[12px] text-text-faint mb-[8px]">Severity</label>
+              <label htmlFor="case-severity" className="block text-[12px] text-text-faint mb-[8px]">Severity</label>
               <div className="relative">
                 <select
+                  id="case-severity"
                   {...register("severity")}
                   className="w-full h-[38px] px-[12px] rounded-[10px] bg-surface shadow-[inset_0_0_0_1px_var(--border)] text-[13px] appearance-none outline-none focus:shadow-[inset_0_0_0_1px_var(--primary)]"
                 >
@@ -406,9 +414,10 @@ function CreateCaseContent({
             </div>
 
             <div>
-              <label className="block text-[12px] text-text-faint mb-[8px]">Automation status</label>
+              <label htmlFor="case-automationStatus" className="block text-[12px] text-text-faint mb-[8px]">Automation status</label>
               <div className="relative">
                 <select
+                  id="case-automationStatus"
                   {...register("automationStatus")}
                   className="w-full h-[38px] px-[12px] rounded-[10px] bg-surface shadow-[inset_0_0_0_1px_var(--border)] text-[13px] appearance-none outline-none focus:shadow-[inset_0_0_0_1px_var(--primary)]"
                 >
@@ -421,24 +430,20 @@ function CreateCaseContent({
             </div>
 
             <div>
-              <label className="block text-[12px] text-text-faint mb-[8px]">Tags</label>
+              <label htmlFor="case-tagsInput" className="block text-[12px] text-text-faint mb-[8px]">Tags</label>
               <input
+                id="case-tagsInput"
                 {...register("tagsInput")}
                 placeholder="e.g. e2e, pricing"
                 className="w-full h-[38px] px-[12px] rounded-[10px] bg-surface shadow-[inset_0_0_0_1px_var(--border)] text-[13px] outline-none focus:shadow-[inset_0_0_0_1px_var(--primary)] placeholder-text-faint"
               />
             </div>
             
-            <div className="mt-auto pt-[14px] border-t border-border flex items-center gap-[8px]">
-               {/* Checkbox for 'create another' could go here */}
-               <div className="w-[18px] h-[18px] rounded-[5px] bg-surface-hover shadow-[inset_0_0_0_1px_var(--border-strong)] flex items-center justify-center"></div>
-               <span className="text-[12.5px] text-text-muted">Create another after saving</span>
-            </div>
-          </div>
+          </aside>
         </div>
 
         {/* Sticky footer */}
-        <div className="flex items-center justify-end gap-[9px] p-[13px_20px] bg-surface border-t border-border shrink-0">
+        <div className="flex flex-wrap items-center justify-end gap-2 px-3 py-2.5 sm:px-5 bg-surface border-t border-border shrink-0">
           <Button type="button" size="sm" variant="ghost" onClick={() => router.back()}>Cancel</Button>
           <Button type="submit" size="sm" variant="secondary">Save &amp; new</Button>
           <Button type="submit" size="sm" variant="primary">
@@ -450,7 +455,7 @@ function CreateCaseContent({
 
       {isSharedStepsModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-surface w-[600px] rounded-[16px] shadow-[var(--shadow-float)] overflow-hidden border border-border/80 animate-in zoom-in-95 duration-200">
+          <div className="bg-surface w-full max-w-[600px] rounded-[16px] shadow-[var(--shadow-float)] overflow-hidden border border-border/80 animate-in zoom-in-95 duration-200">
             <div className="px-6 py-4 border-b border-border/80 flex justify-between items-center bg-background/50">
               <h3 className="text-lg font-bold text-text-main">
                 Insert Shared Step

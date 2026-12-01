@@ -5,6 +5,7 @@ import useSWR from "swr";
 import { PdfReportTemplate } from "@/components/runs/PdfReportTemplate";
 import { Loader2, X, Globe, Download, AlertTriangle } from "lucide-react";
 import { BrandTile } from "@/components/ui/BrandMark";
+import { Button } from "@/components/ui/Button";
 
 const fetcher = (url: string) =>
   fetch(url).then((res) => {
@@ -52,7 +53,7 @@ export default function PublicReportPage({
     return (
       <div className="min-h-screen flex items-center justify-center bg-surface">
         <div className="flex flex-col items-center">
-          <Loader2 className="animate-spin text-primary mb-4" size={48} />
+          <Loader2 className="animate-spin text-primary-text mb-4" size={48} />
           <p className="text-text-muted font-medium">Loading report...</p>
         </div>
       </div>
@@ -80,7 +81,7 @@ export default function PublicReportPage({
   return (
     <div className="min-h-screen bg-background transition-colors">
       {/* public top bar */}
-      <div className="qm-no-print flex items-center gap-[10px] px-[22px] py-[13px] bg-surface border-b border-border">
+      <div className="qm-no-print flex flex-wrap items-center gap-x-2.5 gap-y-2 px-4 py-3 bg-surface border-b border-border">
         <BrandTile size={24} />
         <span className="font-bold text-[14px] text-text-main">QMaster</span>
         <span className="inline-flex items-center gap-[4px] text-[11px] font-semibold px-[9px] py-[2px] rounded-full bg-surface-2 text-text-muted ml-[4px]">
@@ -88,17 +89,18 @@ export default function PublicReportPage({
           Public report · read-only
         </span>
         <div className="flex-1" />
-        <button
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => window.print()}
-          className="flex items-center gap-[6px] text-[12.5px] font-semibold text-text-muted hover:text-text-main transition-colors"
         >
           <Download size={17} />
           Export PDF
-        </button>
+        </Button>
       </div>
 
-      <div className="flex flex-col items-center py-10 px-4">
-        <div className="qm-no-print w-full max-w-[1000px] mb-5 flex justify-between items-center">
+      <div className="flex flex-col items-center px-3 py-5 sm:px-4 sm:py-8">
+        <div className="qm-no-print w-full max-w-[1000px] mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center space-x-2.5">
             <span className="relative flex h-2.5 w-2.5">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
@@ -119,7 +121,7 @@ export default function PublicReportPage({
             >
               {hidePassed ? "Showing failed only" : "Show failed only"}
             </button>
-            <div className="text-[11px] font-semibold text-text-muted/60">
+            <div className="text-[11px] font-medium text-text-faint">
               Auto-updating every 3 seconds
             </div>
           </div>

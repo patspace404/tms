@@ -1,6 +1,5 @@
 import React from "react";
 import Link from "next/link";
-import { Inter } from "next/font/google";
 import {
   Activity,
   AlertTriangle,
@@ -30,11 +29,6 @@ import { prisma } from "@/lib/prisma";
 import { ProjectDashboardFilters } from "./ProjectDashboardFilters";
 import { runStats } from "@/lib/run-stats";
 import { initialsOf } from "@/lib/initials";
-
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-});
 
 export const dynamic = "force-dynamic";
 
@@ -968,36 +962,38 @@ export default async function ProjectDashboardPage({
       })),
     },
   ];
-  const trendRates = trendData.map((day) => {
+  const trendChartPoints = trendData.flatMap((day, index) => {
     const total = day.passed + day.failed + day.blocked + day.skipped;
-    return total ? Math.round((day.passed / total) * 100) : 0;
-  });
-  const trendChartRates = trendRates.length ? trendRates : [0, 0];
-  const trendChartPoints = trendChartRates.map((rate, index) => {
-    const x = trendChartRates.length === 1 ? 0 : (index * 620) / (trendChartRates.length - 1);
-    const y = 140 - (rate / 100) * 118 - 10;
-    return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
+    if (!total) return [];
+    const rate = Math.round(day.passed / total * 100);
+    return {
+      date: day.date,
+      rate,
+      x: trendData.length < 2 ? 310 : 4 + index * 612 / (trendData.length - 1),
+      y: 130 - (rate / 100) * 118,
+    };
   });
   const trendLinePath = trendChartPoints.map((point, index) => `${index === 0 ? "M" : "L"}${point.x} ${point.y}`).join(" ");
-  const trendAreaPath = `M0 140 L${trendChartPoints.map((point) => `${point.x} ${point.y}`).join(" L")} L620 140 Z`;
+  const firstTrendPoint = trendChartPoints[0];
+  const lastTrendPoint = trendChartPoints.at(-1);
+  const trendAreaPath = firstTrendPoint && lastTrendPoint
+    ? `M${firstTrendPoint.x} 140 ${trendLinePath.replace(/^M/, "L")} L${lastTrendPoint.x} 140 Z`
+    : "";
 
   return (
-    <div className={`${inter.className} min-h-screen bg-background text-[14px] leading-[1.45] text-text-main antialiased`}>
+    <div className="min-h-full bg-[image:var(--accent-canvas)] text-[14px] leading-[1.45] text-text-main">
       {/* SCOPED PROJECT HEADER */}
-      <div className="border-b border-border bg-surface p-[20px_22px]">
-        <div className="flex flex-wrap items-center gap-x-[16px] gap-y-[12px]">
+      <header className="border-b border-border bg-surface">
+        <div className="qm-content flex flex-wrap items-center gap-x-4 gap-y-3">
           <div className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[13px] bg-primary text-[18px] font-bold text-primary-foreground shadow-sm">
             {code.slice(0, 2).toUpperCase()}
           </div>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-[1_1_240px]">
             <div className="flex flex-wrap items-center gap-x-[10px] gap-y-[4px]">
               <span className="font-mono text-[12px] font-semibold text-text-faint">{code}</span>
-              <span className="text-[20px] font-semibold tracking-[-0.015em]">{projectMeta?.name || code}</span>
-              <span className="inline-flex items-center gap-[5px] rounded-full bg-success-soft p-[2px_9px] text-[11px] font-bold text-success">
-                <span className="h-[6px] w-[6px] rounded-full bg-success"></span>Healthy
-              </span>
+              <h1 className="qm-page-title">{projectMeta?.name || code}</h1>
             </div>
-            <div className="mt-[6px] flex items-center gap-[14px] text-[12.5px] text-text-muted">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-text-muted">
               <span className="flex items-center gap-[5px]">
                 <FileText size={15} className="text-text-faint" />
                 {nf.format(metrics.totalCases)} cases
@@ -1021,99 +1017,66 @@ export default async function ProjectDashboardPage({
             timeframe={timeframeDays}
           />
         </div>
-      </div>
+      </header>
 
-      <div className="mx-auto w-full max-w-[1240px] p-[20px_22px]">
-        {/* KPIs (this project) */}
-        <div className="mb-[14px] grid grid-cols-4 gap-[14px]">
-          <div className="rounded-[12px] border border-border bg-surface p-[15px_16px] shadow-sm">
-            <div className="flex items-center gap-[7px] text-[12.5px] font-medium text-text-muted">
-              <CheckCircle2 size={16} className="text-text-faint" />
-              Pass rate
-            </div>
-            <div className="mt-[9px] text-[27px] font-semibold tabular-nums tracking-[-0.02em]">
-              {pct(metrics.passRate)}
-            </div>
-            <div className="mt-[6px] flex items-center gap-[4px] text-[12px] font-semibold text-success">
-              <ArrowUpRight size={15} />
-              {nf.format(executedResults)} executed
-            </div>
-          </div>
-          <div className="rounded-[12px] border border-border bg-surface p-[15px_16px] shadow-sm">
-            <div className="flex items-center gap-[7px] text-[12.5px] font-medium text-text-muted">
-              <FileText size={16} className="text-text-faint" />
-              Test cases
-            </div>
-            <div className="mt-[9px] text-[27px] font-semibold tabular-nums tracking-[-0.02em]">
-              {nf.format(metrics.totalCases)}
-            </div>
-            <div className="mt-[6px] flex items-center gap-[4px] text-[12px] font-semibold text-text-muted">
-              <ArrowUpRight size={15} />
-              {nf.format(widgets.priorityDist.reduce((sum, item) => sum + item.count, 0))} prioritized
-            </div>
-          </div>
-          <div className="rounded-[12px] border border-border bg-surface p-[15px_16px] shadow-sm">
-            <div className="flex items-center gap-[7px] text-[12.5px] font-medium text-text-muted">
-              <Bot size={16} className="text-text-faint" />
-              Automation
-            </div>
-            <div className="mt-[9px] text-[27px] font-semibold tabular-nums tracking-[-0.02em]">
-              {pct(automatedPercent)}
-            </div>
-            <div className="mt-[6px] flex items-center gap-[4px] text-[12px] font-semibold text-success">
-              <ArrowUpRight size={15} />
-              {nf.format(automation.automated)} automated
-            </div>
-          </div>
-          <div className="rounded-[12px] border border-border bg-surface p-[15px_16px] shadow-sm">
-            <div className="flex items-center gap-[7px] text-[12.5px] font-medium text-text-muted">
-              <Zap size={16} className="text-text-faint" />
-              Active runs
-            </div>
-            <div className="mt-[9px] text-[27px] font-semibold tabular-nums tracking-[-0.02em]">
-              {activeRuns}
-            </div>
-            <div className="mt-[6px] flex items-center gap-[4px] text-[12px] font-semibold text-text-muted">
-              <Zap size={15} />{widgets.runStatus.COMPLETED} completed
-            </div>
-          </div>
-        </div>
+      <div className="qm-content">
+        <section className="mb-[14px] grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Project metrics">
+          {[
+            { label: "Pass rate", value: pct(metrics.passRate), note: `${nf.format(executedResults)} executed`, Icon: CheckCircle2, tone: "bg-success-soft text-success-foreground" },
+            { label: "Test cases", value: nf.format(metrics.totalCases), note: `${nf.format(widgets.priorityDist.reduce((sum, item) => sum + item.count, 0))} prioritized`, Icon: FileText, tone: "bg-primary-soft text-primary-text" },
+            { label: "Automation", value: pct(automatedPercent), note: `${nf.format(automation.automated)} automated`, Icon: Bot, tone: "bg-info-soft text-info-foreground" },
+            { label: "Active runs", value: activeRuns, note: `${widgets.runStatus.COMPLETED} completed`, Icon: Zap, tone: "bg-skip-soft text-skip-foreground" },
+          ].map(({ label, value, note, Icon, tone }) => (
+            <article className="qm-card min-w-0 p-3 sm:p-4" key={label}>
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                <span className={`${tone} grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[9px]`}><Icon size={17} aria-hidden="true" /></span>
+                <h2 className="text-[13px] font-semibold text-text-muted">{label}</h2>
+              </div>
+              <p className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.035em] tabular-nums sm:text-[36px]">{value}</p>
+              <p className="mt-1.5 text-[12px] text-text-faint">{note}</p>
+            </article>
+          ))}
+        </section>
 
         {/* execution trend + run-status snapshot */}
-        <div className="mb-[14px] grid grid-cols-[1.7fr_1fr] gap-[14px]">
-          <div className="rounded-[12px] border border-border bg-surface p-[16px] shadow-sm">
+        <div className="mb-[14px] grid gap-3 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+          <div className="qm-card min-w-0 bg-[image:var(--accent-plot)] p-4">
             <div className="mb-[6px] flex items-center justify-between">
               <div className="text-[14.5px] font-semibold">Execution trend</div>
               <div className="flex items-center gap-[5px] text-[12px] text-text-muted">
-                <span className="h-[9px] w-[9px] rounded-[3px] bg-primary"></span>
+                <span className="h-[9px] w-[9px] rounded-[3px] bg-[var(--chart-accent)]"></span>
                 Pass rate
               </div>
             </div>
-            <svg viewBox="0 0 620 140" width="100%" height="150" preserveAspectRatio="none" className="block">
+            {firstTrendPoint && lastTrendPoint ? (
+              <>
+            <svg viewBox="0 0 620 140" width="100%" height="150" preserveAspectRatio="none" className="block" role="img" aria-label="Daily pass rate for dates with execution results">
               <defs>
                 <linearGradient id="potrend" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.22"></stop>
-                  <stop offset="100%" stopColor="var(--primary)" stopOpacity="0"></stop>
+                  <stop offset="0%" stopColor="var(--chart-accent)" stopOpacity="0.22"></stop>
+                  <stop offset="100%" stopColor="var(--chart-accent)" stopOpacity="0"></stop>
                 </linearGradient>
               </defs>
               <line x1="0" y1="35" x2="620" y2="35" stroke="var(--border)" strokeWidth="1" strokeDasharray="3 4"></line>
               <line x1="0" y1="88" x2="620" y2="88" stroke="var(--border)" strokeWidth="1" strokeDasharray="3 4"></line>
               <path d={trendAreaPath} fill="url(#potrend)"></path>
-              <path d={trendLinePath} fill="none" stroke="var(--primary)" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round"></path>
+              <path d={trendLinePath} fill="none" stroke="var(--chart-accent)" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round"></path>
               {trendChartPoints.map((d, i) => (
-                <circle key={i} cx={d.x} cy={d.y} r="2.6" fill="var(--surface)" stroke="var(--primary)" strokeWidth="1.6"></circle>
+                <circle key={i} cx={d.x} cy={d.y} r="2.6" fill="var(--surface)" stroke="var(--chart-accent)" strokeWidth="1.6">
+                  <title>{`${d.date} · ${d.rate}%`}</title>
+                </circle>
               ))}
             </svg>
-            <div className="mt-[4px] flex justify-between text-[11px] text-text-faint">
-              <span>4 wks ago</span>
-              <span>3 wks</span>
-              <span>2 wks</span>
-              <span>last wk</span>
-              <span>today</span>
-            </div>
+                <div className="mt-1 flex justify-between gap-2 text-[12px] text-text-faint">
+                  <span>{trendData[0].date}</span>
+                  <span>{trendData[trendData.length - 1].date}</span>
+                </div>
+              </>
+            ) : <p className="qm-empty mt-3">No execution data in the last {timeframeDays} days.</p>}
+
           </div>
 
-          <div className="rounded-[12px] border border-border bg-surface p-[16px] shadow-sm">
+          <div className="qm-card min-w-0 p-4">
             <div className="mb-[13px] text-[14.5px] font-semibold">Run status</div>
             <div className="flex flex-col gap-[11px]">
               {[
@@ -1140,8 +1103,8 @@ export default async function ProjectDashboardPage({
         </div>
 
         {/* milestone progress + coverage by suite */}
-        <div className="mb-[14px] grid grid-cols-2 gap-[14px]">
-          <div className="rounded-[12px] border border-border bg-surface p-[16px] shadow-sm">
+        <div className="mb-[14px] grid gap-3 md:grid-cols-2">
+          <div className="qm-card min-w-0 p-4">
             <div className="mb-[14px] text-[14.5px] font-semibold">Milestone progress</div>
             <div className="flex flex-col gap-[15px]">
               {milestoneProgress.length ? milestoneProgress.map((m) => (
@@ -1163,10 +1126,10 @@ export default async function ProjectDashboardPage({
             </div>
           </div>
 
-          <div className="rounded-[12px] border border-border bg-surface p-[16px] shadow-sm">
+          <div className="qm-card min-w-0 p-4">
             <div className="mb-[14px] flex items-center justify-between">
               <div className="text-[14.5px] font-semibold">Coverage by suite</div>
-              <span className="text-[12px] font-semibold text-primary">Repository</span>
+              <span className="text-[12px] font-semibold text-primary-text">Repository</span>
             </div>
             <div className="flex flex-col gap-[13px]">
               {widgets.coverageBySuite.length > 0
@@ -1190,20 +1153,20 @@ export default async function ProjectDashboardPage({
         </div>
 
         {/* recent runs + open defects */}
-        <div className="mb-[14px] grid grid-cols-[1.5fr_1fr] gap-[14px]">
+        <div className="mb-[14px] grid gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <div className="overflow-hidden rounded-[12px] border border-border bg-surface shadow-sm">
             <div className="flex items-center justify-between p-[14px_16px]">
               <div className="text-[14.5px] font-semibold">Recent runs</div>
-              <span className="text-[12px] font-semibold text-primary">Test Runs</span>
+              <span className="text-[12px] font-semibold text-primary-text">Test Runs</span>
             </div>
-            <div className="grid grid-cols-[1fr_80px_110px_70px] gap-[10px] border-y border-border p-[7px_16px] text-[10px] font-semibold uppercase tracking-[0.05em] text-text-faint">
+            <div className="grid grid-cols-[minmax(86px,1fr)_minmax(44px,80px)_minmax(60px,110px)_minmax(44px,70px)] gap-[10px] border-y border-border p-[7px_16px] text-[10px] font-semibold uppercase tracking-[0.05em] text-text-faint">
               <div>Run</div><div>Env</div><div>Result</div><div className="text-right">When</div>
             </div>
             {recentRuns.length > 0 ? recentRuns.slice(0, 4).map((run, i) => {
               const pass = run.metrics.judged ? Math.round((run.metrics.passed / run.metrics.judged) * 100) : 0;
               const passColor = pass >= 90 ? "var(--success)" : pass >= 75 ? "var(--warning)" : "var(--danger)";
               return (
-                <div key={i} className="grid grid-cols-[1fr_80px_110px_70px] items-center gap-[10px] border-b border-border p-[11px_16px]">
+                <div key={i} className="grid grid-cols-[minmax(86px,1fr)_minmax(44px,80px)_minmax(60px,110px)_minmax(44px,70px)] items-center gap-[10px] border-b border-border p-[11px_16px]">
                   <div className="min-w-0">
                     <div className="truncate text-[12.5px] font-medium">{run.title}</div>
                     <div className="font-mono text-[10px] text-text-faint">{String(run.id).slice(0, 8)}</div>
@@ -1244,8 +1207,8 @@ export default async function ProjectDashboardPage({
         </div>
 
         {/* contributors + my work in this project */}
-        <div className="grid grid-cols-2 gap-[14px]">
-          <div className="rounded-[12px] border border-border bg-surface p-[16px] shadow-sm">
+        <div className="grid gap-3 md:grid-cols-2">
+          <div className="qm-card min-w-0 p-4">
             <div className="mb-[13px] text-[14.5px] font-semibold">Contributors <span className="text-[12px] font-normal text-text-faint">· this project</span></div>
             <div className="flex flex-col gap-[12px]">
               {widgets.execByUser.length > 0 ? widgets.execByUser.slice(0, 4).map((c, i) => {
@@ -1280,7 +1243,7 @@ export default async function ProjectDashboardPage({
           <div className="overflow-hidden rounded-[12px] border border-border bg-surface shadow-sm">
             <div className="flex items-center justify-between border-b border-border p-[14px_16px]">
               <div className="text-[14.5px] font-semibold">My work <span className="text-[12px] font-normal text-text-faint">· in {projectMeta?.name || code}</span></div>
-              <span className="rounded-full bg-primary-soft p-[2px_8px] text-[11px] font-bold text-primary">{myWorkItems.length}</span>
+              <span className="rounded-full bg-primary-soft p-[2px_8px] text-[11px] font-bold text-primary-text">{myWorkItems.length}</span>
             </div>
             {myWorkItems.length > 0 ? myWorkItems.slice(0, 4).map((m: any, i) => {
               let Icon = Circle;

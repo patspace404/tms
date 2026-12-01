@@ -69,7 +69,7 @@ export default function SignupPage() {
     }
   };
 
-  const headline = open === true ? "Create your account" : "Join Checkout Inc.";
+  const headline = open === true ? "Create your account" : "Join QMaster";
   const subtext = open === true ? "Set up the workspace administrator account to get started." : "QMaster is invite-only. You must be invited by an administrator.";
 
   return (
@@ -85,7 +85,7 @@ export default function SignupPage() {
       ) : open === false ? (
         <div className="flex flex-col gap-[18px]">
           <div className="flex items-center gap-[10px]">
-            <div className="flex h-[44px] w-[44px] items-center justify-center rounded-[11px] bg-primary-light text-primary">
+            <div className="flex h-[44px] w-[44px] items-center justify-center rounded-[11px] bg-primary-light text-primary-text">
               <Lock size={22} />
             </div>
           </div>
@@ -157,7 +157,7 @@ export default function SignupPage() {
               Already have an account?{" "}
               <Link
                 href="/login"
-                className="font-semibold text-primary hover:text-primary-hover transition-colors"
+                className="font-semibold text-primary-text hover:text-primary-text transition-colors"
               >
                 Sign in
               </Link>

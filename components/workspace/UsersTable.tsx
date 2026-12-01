@@ -118,7 +118,7 @@ export default function UsersTable({
                   role="menuitemradio"
                   aria-checked={status === s}
                   onClick={() => { setStatus(s); setOpenMenu(null); }}
-                  className={`w-full text-left px-3 py-1.5 text-[12.5px] ${status === s ? "bg-primary-soft text-primary font-medium" : "text-text-muted hover:text-text-main hover:bg-surface-hover"}`}
+                  className={`w-full text-left px-3 py-1.5 text-[12.5px] ${status === s ? "bg-primary-soft text-primary-text font-medium" : "text-text-muted hover:text-text-main hover:bg-surface-hover"}`}
                 >
                   {STATUS_LABEL[s]}
                 </button>
@@ -130,9 +130,9 @@ export default function UsersTable({
         {isAdmin && <InviteMemberButton />}
       </div>
 
-      <div className="bg-surface border border-border rounded-[13px] shadow-sm overflow-hidden overflow-x-auto">
-        <div className="min-w-[720px]">
-          <div className="grid grid-cols-[2fr_1.2fr_110px_110px_40px] gap-[14px] p-[10px_18px] text-[10.5px] font-semibold tracking-[0.06em] uppercase text-text-faint border-b border-border">
+      <div className="qm-card qm-table-scroll" role="region" aria-label="Workspace users" tabIndex={0}>
+        <div className="min-w-[620px]">
+          <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_86px_98px_36px] gap-[14px] p-[10px_18px] qm-table-heading border-b border-border">
             <div>Member</div><div>Role</div><div>Status</div><div>Last seen</div><div></div>
           </div>
           
@@ -141,7 +141,7 @@ export default function UsersTable({
             const statusColor = u.isActive ? "var(--pass)" : "var(--text-faint)";
             
             return (
-              <div key={u.id} className="grid grid-cols-[2fr_1.2fr_110px_110px_40px] gap-[14px] p-[12px_18px] items-center border-b border-border last:border-0 hover:bg-surface-hover transition-colors group">
+              <div key={u.id} className="grid grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_86px_98px_36px] gap-[14px] p-[12px_18px] items-center border-b border-border last:border-0 hover:bg-surface-hover transition-colors group">
                 <div className="flex items-center gap-[11px] min-w-0">
                   <div 
                     className="w-[32px] h-[32px] rounded-full text-white flex items-center justify-center text-[12px] font-bold shrink-0"

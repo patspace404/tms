@@ -1,6 +1,5 @@
 import type { ComponentType, CSSProperties } from "react";
 import Link from "next/link";
-import { Inter } from "next/font/google";
 import { getServerSession } from "next-auth/next";
 import {
   Activity,
@@ -34,8 +33,6 @@ import { DashboardFilters } from "./DashboardFilters";
 import { runStats } from "@/lib/run-stats";
 import { DashboardEmpty, ExecutionBreakdown, MetricCard, PanelHeading, TrendChart, numberFormat as nf } from "./components/DashboardVisuals";
 import styles from "./dashboard.module.css";
-
-const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 export const dynamic = "force-dynamic";
 
@@ -595,7 +592,7 @@ export default async function GlobalDashboardPage({
   const coverage = totalCases ? formatPct(automationRate) : "—";
 
   return (
-    <main id="dashboard-main" className={`${inter.className} ${styles.dashboard}`}>
+    <main id="dashboard-main" className={styles.dashboard}>
       <header className={styles.pageHeading}>
         <div>
           <h1>Quality overview</h1>

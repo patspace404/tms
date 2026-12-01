@@ -71,7 +71,7 @@ export function AttachmentPlayer({
           <a
             href={src}
             download={name}
-            className="inline-flex items-center gap-[6px] text-[12.5px] font-semibold text-primary hover:underline"
+            className="inline-flex items-center gap-[6px] text-[12.5px] font-semibold text-primary-text hover:underline"
           >
             <Download size={14} />
             Download instead

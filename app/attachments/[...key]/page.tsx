@@ -36,11 +36,11 @@ export default async function AttachmentPage(
     decodeURIComponent(path.split("/").pop() || "") || "Recording";
 
   return (
-    <main className="min-h-screen bg-background text-text-main">
+    <main className="min-h-dvh bg-[image:var(--accent-canvas)] text-text-main">
       <header className="flex items-center gap-[11px] border-b border-border bg-surface px-[20px] py-[12px]">
         <BrandTile size={26} />
         <div className="min-w-0">
-          <h1 className="truncate text-[14.5px] font-semibold">{name}</h1>
+          <h1 className="truncate text-[16px] font-semibold">{name}</h1>
           <p className="text-[11.5px] text-text-faint">
             Test evidence · QMaster
           </p>

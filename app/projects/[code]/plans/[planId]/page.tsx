@@ -81,7 +81,7 @@ export default async function TestPlanDetailPage({
 
         {/* plan header */}
         <div className="flex items-start gap-[16px] bg-surface border border-border rounded-[13px] p-[18px_20px] shadow-sm mb-[18px]">
-          <div className="w-[46px] h-[46px] rounded-[12px] bg-primary-light text-primary flex items-center justify-center shrink-0">
+          <div className="w-[46px] h-[46px] rounded-[12px] bg-primary-light text-primary-text flex items-center justify-center shrink-0">
             <BadgeCheck size={26} />
           </div>
           <div className="flex-1 min-w-0">
@@ -153,7 +153,7 @@ export default async function TestPlanDetailPage({
               </div>
               <Link
                 href={`/projects/${code}/plans/${planId}/edit`}
-                className="text-[12px] font-semibold text-primary hover:underline"
+                className="text-[12px] font-semibold text-primary-text hover:underline"
               >
                 Manage
               </Link>

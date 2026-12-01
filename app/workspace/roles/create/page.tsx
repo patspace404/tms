@@ -329,9 +329,9 @@ export default function CreateRolePage() {
         </Link>
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-primary-light flex items-center justify-center">
-            <Shield size={15} className="text-primary" />
+            <Shield size={15} className="text-primary-text" />
           </div>
-          <h1 className="text-xl font-bold text-text-main tracking-tight">
+          <h1 className="qm-page-title">
             New role
           </h1>
         </div>

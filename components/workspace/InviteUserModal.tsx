@@ -108,7 +108,7 @@ export function InviteUserModal({ onClose }: InviteUserModalProps) {
         <div className="flex items-center justify-between px-6 pt-5 pb-4 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-primary-light flex items-center justify-center">
-              <UserPlus size={15} className="text-primary" />
+              <UserPlus size={15} className="text-primary-text" />
             </div>
             <h2 className="text-base font-bold text-text-main">
               Invite new member
@@ -130,7 +130,7 @@ export function InviteUserModal({ onClose }: InviteUserModalProps) {
               onClick={() => setActiveTab(tab)}
               className={`pb-3 text-sm font-semibold capitalize border-b-2 transition-colors ${
                 activeTab === tab
-                  ? "border-primary text-primary"
+                  ? "border-primary text-primary-text"
                   : "border-transparent text-text-muted hover:text-text-muted"
               }`}
             >
