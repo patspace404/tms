@@ -139,6 +139,9 @@ interface RunExecutionClientProps {
   suites: any[];
   projectCode: string;
   runId: string;
+  initialStatus?: string | null;
+  initialResult?: string | null;
+  canSharePublicly?: boolean;
 }
 
 // Shared column template for the case table:
@@ -492,6 +495,9 @@ export default function RunExecutionClient({
   suites,
   projectCode,
   runId,
+  initialStatus = null,
+  initialResult = null,
+  canSharePublicly = false,
 }: RunExecutionClientProps) {
   const router = useRouter();
   const { data: session } = useSession();
@@ -500,8 +506,8 @@ export default function RunExecutionClient({
     | undefined;
   const [run, setRun] = useState(initialRun);
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string | null>(null);
-  const [activeResultId, setActiveResultId] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<string | null>(initialStatus);
+  const [activeResultId, setActiveResultId] = useState<string | null>(initialResult);
   const [reportingResult, setReportingResult] = useState<any | null>(null);
   const [stepResults, setStepResults] = useState<Record<string, any>>({});
   const [uploadingStepId, setUploadingStepId] = useState<string | null>(null);
@@ -1786,7 +1792,8 @@ export default function RunExecutionClient({
                   <div className="h-px bg-border my-1" />
                   <button onClick={() => { setMainMenuOpen(false); router.push(`/projects/${projectCode}/runs/${runId}/edit`); }} className="w-full text-left px-4 py-2 text-[13px] hover:bg-surface-hover flex items-center gap-2"><Edit size={14} className="text-text-muted" /> Edit run (add / remove cases)</button>
                   <div className="h-px bg-border my-1" />
-                  <button onClick={() => { setMainMenuOpen(false); setIsShareModalOpen(true); }} className="w-full text-left px-4 py-2 text-[13px] hover:bg-surface-hover flex items-center gap-2"><Share size={14} className="text-text-muted" /> Share report</button>
+                  <button onClick={() => { setMainMenuOpen(false); router.push(`/projects/${projectCode}/runs/${runId}/summary`); }} className="w-full text-left px-4 py-2 text-[13px] hover:bg-surface-hover flex items-center gap-2"><Share size={14} className="text-text-muted" /> Release summary</button>
+                  {canSharePublicly && <button onClick={() => { setMainMenuOpen(false); setIsShareModalOpen(true); }} className="w-full text-left px-4 py-2 text-[13px] hover:bg-surface-hover flex items-center gap-2"><Share size={14} className="text-text-muted" /> Share public report</button>}
                   <button onClick={() => { setMainMenuOpen(false); setIsExportModalOpen(true); }} className="w-full text-left px-4 py-2 text-[13px] hover:bg-surface-hover flex items-center gap-2"><FileText size={14} className="text-text-muted" /> Export (PDF / CSV)</button>
                   {failedCount > 0 && <button onClick={handleRerunFailed} disabled={isRerunning} className="w-full text-left px-4 py-2 text-[13px] hover:bg-surface-hover flex items-center gap-2"><RotateCcw size={14} className="text-text-muted" /> {isRerunning ? "Re-running…" : `Re-run failed (${failedCount})`}</button>}
                   <div className="h-px bg-border my-1" />
@@ -1818,7 +1825,7 @@ export default function RunExecutionClient({
             {/* Status filters */}
             <div className="flex flex-wrap gap-[5px] p-[9px_16px] bg-surface border-b border-border">
               {['PASSED', 'FAILED', 'BLOCKED', 'SKIPPED', 'INVALID', 'IN_PROGRESS'].map(st => (
-                 <button key={st} onClick={() => setStatusFilter(statusFilter === st ? null : st)} className={`px-2.5 py-1 rounded text-[11.5px] font-bold ${statusFilter === st ? "bg-primary-light text-primary-text" : "bg-surface-hover text-text-muted hover:text-text-main"}`}>
+                 <button key={st} aria-pressed={statusFilter === st} onClick={() => setStatusFilter(statusFilter === st ? null : st)} className={`px-2.5 py-1 rounded text-[11.5px] font-bold ${statusFilter === st ? "bg-primary-light text-primary-text" : "bg-surface-hover text-text-muted hover:text-text-main"}`}>
                    {st}
                  </button>
               ))}

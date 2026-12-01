@@ -1,51 +1,71 @@
 import { prisma } from "@/lib/prisma";
 import { hasPermission } from "@/lib/permissions";
-import { ProjectRole } from "@prisma/client";
+import type { Prisma, ProjectRole } from "@prisma/client";
+
+type ProjectActor = { role: string; workspaceRole?: { permissions: unknown } | null };
+
+export function hasWorkspaceProjectAccess(actor: ProjectActor) {
+  return actor.role === "ADMIN" || hasPermission(actor, "prj-owner");
+}
+
+export function resolveProjectRole({
+  active, workspaceAdmin, memberRole, inGroup, accessType,
+}: {
+  active: boolean;
+  workspaceAdmin: boolean;
+  memberRole?: ProjectRole | null;
+  inGroup: boolean;
+  accessType: "PUBLIC" | "PRIVATE";
+}): ProjectRole | null {
+  if (!active) return null;
+  if (workspaceAdmin) return "ADMIN";
+  if (memberRole) return memberRole;
+  return inGroup || accessType === "PUBLIC" ? "VIEWER" : null;
+}
+
+function projectActor(userId: string) {
+  return prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true, isActive: true, workspaceRole: { select: { permissions: true } } },
+  });
+}
+
+export async function visibleProjectWhere(userId?: string): Promise<Prisma.ProjectWhereInput> {
+  const actor = userId ? await projectActor(userId) : null;
+  if (!actor?.isActive || !userId) return { id: { in: [] } };
+  if (hasWorkspaceProjectAccess(actor)) return {};
+  return {
+    OR: [
+      { accessType: "PUBLIC" },
+      { members: { some: { userId } } },
+      { groups: { some: { members: { some: { id: userId } } } } },
+    ],
+  };
+}
 
 export async function getProjectRole(projectCode: string, userId: string): Promise<ProjectRole | null> {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { role: true, workspaceRole: { select: { permissions: true } } },
-  });
-
-  if (user?.role === 'ADMIN') {
-    return 'ADMIN';
-  }
-
-  // A workspace role carrying "all" — Administrator and Owner — means all,
-  // inside projects too. Without this the badge on Workspace → Users grants
-  // nothing here: the person is shown as "Administrator", silently resolves to
-  // VIEWER, and loses every create/edit button with no explanation. Roles that
-  // list specific permissions (Member, Read-only) are unaffected and still fall
-  // through to their project membership below.
-  if (hasPermission(user, 'prj-owner')) {
-    return 'ADMIN';
-  }
-
+  const actor = await projectActor(userId);
+  if (!actor?.isActive) return null;
+  const workspaceAdmin = hasWorkspaceProjectAccess(actor);
   const project = await prisma.project.findUnique({
     where: { code: projectCode },
-    select: { id: true }
+    select: {
+      accessType: true,
+      members: { where: { userId }, select: { role: true }, take: 1 },
+      groups: { where: { members: { some: { id: userId } } }, select: { id: true }, take: 1 },
+    },
   });
-
   if (!project) return null;
-
-  const member = await prisma.projectMember.findUnique({
-    where: {
-      userId_projectId: {
-        userId,
-        projectId: project.id
-      }
-    }
+  return resolveProjectRole({
+    active: actor.isActive,
+    workspaceAdmin,
+    memberRole: project.members[0]?.role,
+    inGroup: project.groups.length > 0,
+    accessType: project.accessType,
   });
-
-  // Non-members get read-only (VIEWER) access. Editing/admin actions require
-  // explicit membership (or system ADMIN, handled above). System admins keep
-  // full access; users added via project invites get their assigned role.
-  return member ? member.role : 'VIEWER';
 }
 
 export async function requireProjectRole(projectCode: string, userId: string, allowedRoles: ProjectRole[]): Promise<boolean> {
   const role = await getProjectRole(projectCode, userId);
-  if (!role) return false;
-  return allowedRoles.includes(role);
+  return role !== null && allowedRoles.includes(role);
 }

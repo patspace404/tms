@@ -78,12 +78,16 @@ describe("account, public report, and password reset routes", () => {
     });
   });
 
-  it("returns public reports only when the run is public", async () => {
-    const ok = await publicReport(new Request("http://qmaster.test"), { params: Promise.resolve({ runId: "run-1" }) });
-    runFindUnique.mockResolvedValue({ id: "run-1", isPublic: false });
-    const forbidden = await publicReport(new Request("http://qmaster.test"), { params: Promise.resolve({ runId: "run-1" }) });
-    expect(ok.status).toBe(200);
-    expect(forbidden.status).toBe(403);
+  it("only returns shared reports for public projects", async () => {
+    const request = new Request("http://qmaster.test");
+    const params = { params: Promise.resolve({ runId: "run-1" }) };
+
+    runFindUnique.mockResolvedValue({ id: "run-1", isPublic: true, project: { accessType: "PUBLIC" } });
+    expect((await publicReport(request, params)).status).toBe(200);
+    runFindUnique.mockResolvedValue({ id: "run-1", isPublic: false, project: { accessType: "PUBLIC" } });
+    expect((await publicReport(request, params)).status).toBe(403);
+    runFindUnique.mockResolvedValue({ id: "run-1", isPublic: true, project: { accessType: "PRIVATE" } });
+    expect((await publicReport(request, params)).status).toBe(404);
   });
 
   it("forgot password does not reveal inactive or unknown accounts", async () => {

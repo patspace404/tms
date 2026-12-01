@@ -43,10 +43,24 @@ export interface ProjectData {
   latestRunPassRate: number | null;
   isArchived: boolean;
   updatedAt: string;
+  release: { href: string; title: string; label: string; tone: "danger" | "warning" | "success" | "neutral"; rank: number } | null;
 }
 
 type ViewMode = "list" | "grid";
 type StatusFilter = "all" | "active" | "archived";
+type ProjectSort = "attention" | "recent" | "name";
+
+const releaseTone = { danger: "qm-status-fail", warning: "qm-status-block", success: "qm-status-pass", neutral: "qm-status-skip" };
+
+function ProjectRelease({ release }: Pick<ProjectData, "release">) {
+  if (!release) return <span className="text-[12px] text-text-faint">—</span>;
+  return (
+    <span className="block py-1">
+      <span className={`${releaseTone[release.tone]} inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold`}>{release.label}</span>
+      <span className="mt-0.5 block text-[12px] text-text-muted">{release.title}</span>
+    </span>
+  );
+}
 
 const viewModes = [
   { id: "list", label: "List", icon: LayoutList },
@@ -100,12 +114,20 @@ export function ProjectList({ initialProjects }: { initialProjects: ProjectData[
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [status, setStatus] = useState<StatusFilter>("all");
+  const [sort, setSort] = useState<ProjectSort>("attention");
 
   const query = searchQuery.trim().toLowerCase();
   const filtered = initialProjects.filter((project) =>
     (project.name.toLowerCase().includes(query) || project.code.toLowerCase().includes(query)) &&
     (status === "all" || project.isArchived === (status === "archived")),
-  );
+  ).sort((a, b) => {
+    if (sort === "name") return a.name.localeCompare(b.name);
+    if (sort === "attention") {
+      const attention = Number(a.isArchived) - Number(b.isArchived) || (b.release?.rank ?? -1) - (a.release?.rank ?? -1);
+      if (attention) return attention;
+    }
+    return b.updatedAt.localeCompare(a.updatedAt);
+  });
 
   return (
     <>
@@ -141,6 +163,11 @@ export function ProjectList({ initialProjects }: { initialProjects: ProjectData[
           <option value="active">Active</option>
           <option value="archived">Archived</option>
         </select>
+        <select aria-label="Sort projects" className="qm-input h-[40px] px-2 text-[13px]" value={sort} onChange={(event) => setSort(event.target.value as ProjectSort)}>
+          <option value="attention">Attention needed</option>
+          <option value="recent">Recently updated</option>
+          <option value="name">Name</option>
+        </select>
         <div className="ml-auto inline-flex gap-[3px] rounded-[9px] border border-border bg-surface-hover p-[3px]" role="group" aria-label="Project view">
           {viewModes.map(({ id, label, icon: Icon }) => (
             <button
@@ -165,20 +192,21 @@ export function ProjectList({ initialProjects }: { initialProjects: ProjectData[
         </div>
       ) : viewMode === "list" ? (
         <div className="qm-card qm-table-scroll" role="region" aria-label="Projects list" tabIndex={0}>
-          <table className="w-full min-w-[590px] text-left">
+          <table className="w-full min-w-[700px] text-left">
             <thead className="qm-table-heading border-b border-border">
               <tr>
-                {["Project", "Pass rate", "Automation", "Runs", "Team"].map((heading) => <th key={heading} scope="col" className="px-4 py-2.5">{heading}</th>)}
+                {["Project", "Release readiness", "Latest run pass rate", "Automation", "Runs", "Team"].map((heading) => <th key={heading} scope="col" className="px-4 py-2.5">{heading}</th>)}
               </tr>
             </thead>
             <tbody>
               {filtered.map((project) => (
                 <tr key={project.id} className="border-b border-border last:border-b-0 hover:bg-surface-hover focus-within:bg-surface-hover">
-                  <th scope="row" className="w-[44%] p-[10px_14px]">
+                  <th scope="row" className="w-[32%] p-[10px_14px]">
                     <Link href={`/projects/${project.code}/dashboards`} className="block rounded hover:text-primary-text">
                       <ProjectName project={project} showUpdated />
                     </Link>
                   </th>
+                  <td className="w-[23%] px-4">{project.release ? <Link href={project.release.href} className="block w-fit rounded hover:underline" aria-label={`Release summary for ${project.name}`}><ProjectRelease release={project.release} /></Link> : <ProjectRelease release={null} />}</td>
                   <td className="px-4"><Health value={project.latestRunPassRate} /></td>
                   <td className="px-4"><Automation value={project.automationPercent} /></td>
                   <td className="whitespace-nowrap px-4 text-[13px] tabular-nums"><strong className="text-primary-text">{project.activeRunsCount}</strong> <span className="text-text-faint">/ {project.testRunsCount}</span></td>
@@ -196,6 +224,7 @@ export function ProjectList({ initialProjects }: { initialProjects: ProjectData[
                 <ProjectName project={project} />
                 <Health value={project.latestRunPassRate} />
               </div>
+              {project.release && <div className="mb-2"><ProjectRelease release={project.release} /></div>}
               <div className="mb-3 flex items-center gap-3">
                 <span className="text-[12px] text-text-faint">Automation</span>
                 <div className="min-w-0 flex-1"><Automation value={project.automationPercent} /></div>

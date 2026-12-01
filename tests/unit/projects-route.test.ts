@@ -6,13 +6,16 @@ const projectMock = vi.hoisted(() => ({
   findMany: vi.fn()
 }));
 
+const userMock = vi.hoisted(() => ({ findUnique: vi.fn() }));
+
 const authMock = vi.hoisted(() => ({
   getServerSession: vi.fn()
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    project: projectMock
+    project: projectMock,
+    user: userMock
   }
 }));
 
@@ -39,6 +42,7 @@ function jsonRequest(body: unknown) {
 describe("projects API route", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    userMock.findUnique.mockResolvedValue({ role: "ADMIN", isActive: true });
     authMock.getServerSession.mockResolvedValue({ user: { id: CREATOR_ID } });
   });
 
@@ -113,6 +117,7 @@ describe("projects API route", () => {
 
     expect(response.status).toBe(200);
     expect(projectMock.findMany).toHaveBeenCalledWith({
+      where: {},
       orderBy: { createdAt: "desc" },
       select: {
         id: true,

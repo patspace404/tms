@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { Prisma, ProjectAccessType } from "@prisma/client";
+import { visibleProjectWhere } from "@/lib/project-auth";
 
 type MemberAccess = "all" | "group" | "none";
 
@@ -84,10 +85,7 @@ export async function POST(req: Request) {
     if (memberAccess === "group") {
       const groups = await prisma.group.findMany({
         where: { id: { in: selectedGroupIds } },
-        select: {
-          id: true,
-          members: { select: { id: true } },
-        },
+        select: { id: true },
       });
 
       if (groups.length !== selectedGroupIds.length) {
@@ -96,10 +94,6 @@ export async function POST(req: Request) {
           { status: 400 },
         );
       }
-
-      groups.forEach((group) => {
-        group.members.forEach((member) => memberUserIds.add(member.id));
-      });
     }
 
     const members: Prisma.ProjectMemberCreateWithoutProjectInput[] = Array.from(
@@ -135,7 +129,11 @@ export async function POST(req: Request) {
 
 export async function GET() {
   try {
+    const session = await getServerSession(authOptions);
+    const userId = (session?.user as { id?: string } | undefined)?.id;
+    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const projects = await prisma.project.findMany({
+      where: await visibleProjectWhere(userId),
       orderBy: { createdAt: "desc" },
       select: {
         id: true,

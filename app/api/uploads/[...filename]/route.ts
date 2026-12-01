@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getToken } from "next-auth/jwt";
+import { canReadEvidence } from "@/lib/project-evidence";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { s3Client, S3_BUCKET } from "@/lib/s3";
 
@@ -14,6 +16,10 @@ export async function GET(
     if (key.includes("..")) {
       return new NextResponse("Bad Request", { status: 400 });
     }
+
+    const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET || "super-secret-default-key-for-dev" });
+    const userId = typeof token?.id === "string" ? token.id : null;
+    if (!await canReadEvidence(`/api/uploads/${key}`, userId)) return new NextResponse("Not Found", { status: 404 });
 
     // A <video> asks for byte ranges: it is how the player seeks, and Safari
     // will not start playback at all without it. S3 understands the header, so
@@ -32,7 +38,7 @@ export async function GET(
 
     const headers: Record<string, string> = {
       "Content-Type": obj.ContentType || "application/octet-stream",
-      "Cache-Control": "public, max-age=86400, immutable",
+      "Cache-Control": "private, no-store",
       // Advertised even on a full response, so the player knows it may ask.
       "Accept-Ranges": "bytes",
     };

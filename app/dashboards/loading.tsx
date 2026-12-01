@@ -7,6 +7,10 @@ export default function DashboardLoading() {
       <div className={styles.pageHeading} aria-hidden="true">
         <div className={`${styles.placeholder} h-9 w-44`} />
       </div>
+      <div className={`${styles.panel} mb-4 p-4`} aria-hidden="true">
+        <div className={`${styles.placeholder} mb-3 h-6 w-40`} />
+        <div className={`${styles.placeholder} h-8 w-2/3`} />
+      </div>
       <div className={styles.metrics} aria-hidden="true">
         {Array.from({ length: 4 }, (_, index) => (
           <div key={index} className={styles.metric}>

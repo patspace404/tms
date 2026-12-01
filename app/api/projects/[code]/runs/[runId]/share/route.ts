@@ -18,7 +18,7 @@ export async function PATCH(
     const user = session.user as any;
 
     const role = await getProjectRole(code, user.id);
-    if (!role) {
+    if (!role || role === "VIEWER") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -31,6 +31,8 @@ export async function PATCH(
     }
 
     const { isPublic } = await req.json();
+    if (typeof isPublic !== "boolean") return NextResponse.json({ error: "isPublic must be a boolean" }, { status: 400 });
+    if (isPublic && project.accessType === "PRIVATE") return NextResponse.json({ error: "Private projects cannot publish a public report" }, { status: 403 });
 
     const run = await prisma.testRun.update({
       where: { id: runId, projectId: project.id },

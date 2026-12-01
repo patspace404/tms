@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
+import { visibleProjectWhere } from "@/lib/project-auth";
 
 // Global search across test cases and test runs (by title).
 export async function GET(req: Request) {
@@ -17,9 +18,10 @@ export async function GET(req: Request) {
   }
 
   try {
+    const project = await visibleProjectWhere((session.user as { id?: string }).id);
     const [cases, runs] = await Promise.all([
       prisma.testCase.findMany({
-        where: { title: { contains: q, mode: "insensitive" } },
+        where: { project, title: { contains: q, mode: "insensitive" } },
         orderBy: { updatedAt: "desc" },
         take: 8,
         select: {
@@ -30,7 +32,7 @@ export async function GET(req: Request) {
         },
       }),
       prisma.testRun.findMany({
-        where: { title: { contains: q, mode: "insensitive" } },
+        where: { project, title: { contains: q, mode: "insensitive" } },
         orderBy: { createdAt: "desc" },
         take: 6,
         select: {

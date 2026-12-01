@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import fs from "fs";
 import path from "path";
 import AdmZip from "adm-zip";
+import { guardPlaywrightRun } from "@/lib/playwright-run-access";
 
 export async function POST(
   req: Request,
@@ -11,6 +12,8 @@ export async function POST(
   const { runId } = await params;
 
   try {
+    const denied = await guardPlaywrightRun(req, runId);
+    if (denied) return denied;
     const formData = await req.formData();
     const file = formData.get("file") as File;
     if (!file) {

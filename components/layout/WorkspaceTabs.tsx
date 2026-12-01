@@ -6,7 +6,7 @@ import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { Settings, Building2, ChevronDown } from "lucide-react";
 
-export function WorkspaceTabs() {
+export function WorkspaceTabs({ showProjectAccess = false }: { showProjectAccess?: boolean }) {
   const pathname = usePathname();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -29,6 +29,7 @@ export function WorkspaceTabs() {
     { name: "Invites", href: "/workspace/invites" },
     { name: "Groups", href: "/workspace/groups" },
     { name: "Roles", href: "/workspace/roles" },
+    ...(showProjectAccess ? [{ name: "Project access", href: "/workspace/access" }] : []),
   ];
 
   const configItems: Array<{ name: string; href: string; exact?: boolean }> = [

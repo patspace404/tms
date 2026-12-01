@@ -18,7 +18,7 @@ export async function GET(
     );
 
     // Security check to prevent directory traversal
-    if (!filePath.startsWith(path.join(process.cwd(), "public", "reports"))) {
+    if (!filePath.startsWith(path.join(process.cwd(), "public", "reports") + path.sep)) {
       return new NextResponse("Forbidden", { status: 403 });
     }
 
@@ -37,7 +37,7 @@ export async function GET(
     return new NextResponse(fileBuffer, {
       headers: {
         "Content-Type": contentType,
-        "Cache-Control": "public, max-age=3600",
+        "Cache-Control": "private, no-store",
       },
     });
   } catch (error) {

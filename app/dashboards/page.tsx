@@ -28,6 +28,9 @@ import {
 } from "lucide-react";
 import { CronExpressionParser } from "cron-parser";
 import { dashboardCalendarDays, dashboardDateKey, openIssueStatusFilter } from "@/lib/dashboard-data";
+import { visibleProjectWhere } from "@/lib/project-auth";
+import { releaseRuns } from "@/lib/release-readiness";
+import { WorkspaceReleaseReadiness } from "@/components/dashboards/ReleaseReadiness";
 import { formatThaiTime } from "@/lib/utils";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -144,18 +147,19 @@ export default async function GlobalDashboardPage({
 
   const session = await getServerSession(authOptions);
   const userId = (session?.user as { id?: string } | undefined)?.id;
+  const visibility = await visibleProjectWhere(userId);
   const allProjectsForFilter = await prisma.project.findMany({
-    where: { isArchived: false },
+    where: { ...visibility, isArchived: false },
     orderBy: { name: "asc" },
     select: { code: true, name: true },
   });
   const selectedProject = allProjectsForFilter.some((project) => project.code === resolvedSearchParams.project)
     ? resolvedSearchParams.project || ""
     : "";
-  const projectScope = { isArchived: false, ...(selectedProject ? { code: selectedProject } : {}) };
+  const projectScope = { ...visibility, isArchived: false, ...(selectedProject ? { code: selectedProject } : {}) };
   const runScope = { project: projectScope };
 
-  const [projectData, currentResults, pendingCaseRows, linkedIssues, auditLogs, schedulesData, myPending] = await Promise.all([
+  const [projectData, currentResults, pendingCaseRows, linkedIssues, auditLogs, schedulesData, myPending, releaseEntries] = await Promise.all([
     prisma.project.findMany({
       where: projectScope,
       orderBy: { updatedAt: "desc" },
@@ -222,6 +226,7 @@ export default async function GlobalDashboardPage({
           },
         })
       : Promise.resolve([]),
+    releaseRuns(runScope),
   ]);
 
   const totalCases = projectData.reduce((sum, project) => sum + project.testCases.length, 0);
@@ -477,6 +482,8 @@ export default async function GlobalDashboardPage({
         </div>
         <DashboardFilters projects={allProjectsForFilter} selectedProject={selectedProject} timeframe={timeframe} />
       </header>
+
+      <WorkspaceReleaseReadiness entries={releaseEntries} />
 
       <section aria-label="Key metrics" className={styles.metrics}>
         {tiles.map((tile) => <MetricCard key={tile.tone} {...tile} />)}

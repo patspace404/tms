@@ -12,7 +12,7 @@ export async function GET(
     const run = await prisma.testRun.findUnique({
       where: { id: runId },
       include: {
-        project: { select: { code: true, name: true } },
+        project: { select: { code: true, name: true, accessType: true } },
         author: { select: { name: true, email: true } },
         environment: { select: { title: true } },
         milestone: { select: { title: true } },
@@ -33,7 +33,7 @@ export async function GET(
       },
     });
 
-    if (!run) {
+    if (!run || run.project.accessType === "PRIVATE") {
       return NextResponse.json({ error: "Report not found" }, { status: 404 });
     }
 
@@ -44,7 +44,7 @@ export async function GET(
       );
     }
 
-    return NextResponse.json(run);
+    return NextResponse.json(run, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("Failed to fetch public run:", error);
     return NextResponse.json(

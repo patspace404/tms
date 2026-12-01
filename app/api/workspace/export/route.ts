@@ -14,7 +14,7 @@ export async function GET() {
       where: { email: session.user.email },
     });
 
-    if (currentUser?.role !== "ADMIN") {
+    if (currentUser?.role !== "ADMIN" || !currentUser.isActive) {
       return NextResponse.json(
         { error: "Forbidden: Admin access required" },
         { status: 403 },

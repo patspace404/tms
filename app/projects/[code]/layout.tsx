@@ -20,14 +20,8 @@ export default async function ProjectCodeLayout({
 
   const role = await getProjectRole(code, (session.user as any).id);
 
+  if (!role) redirect("/projects");
   const isSystemAdmin = (session.user as any).role === "ADMIN";
-
-  // If role is null, they might not be a member of this project
-  if (!role && !isSystemAdmin) {
-    // If they are a system ADMIN, maybe we let them in? Or maybe not. Let's strictly enforce project membership.
-    // For now, if no role, redirect to projects list
-    redirect("/projects");
-  }
 
   return (
     <ProjectRoleProvider role={role} isSystemAdmin={isSystemAdmin}>

@@ -3,6 +3,10 @@ export const dynamic = "force-dynamic";
 import { prisma } from "@/lib/prisma";
 import { runStats } from "@/lib/run-stats";
 import { AlertTriangle } from "lucide-react";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/auth";
+import { visibleProjectWhere } from "@/lib/project-auth";
+import { releaseRuns, releaseState, releaseSummaryHref } from "@/lib/release-readiness";
 
 import { CreateProjectModal } from "@/components/projects/CreateProjectModal";
 import { ProjectList, type ProjectData } from "./ProjectList";
@@ -19,32 +23,38 @@ export default async function ProjectsPage({
   let dbError: string | null = null;
 
   try {
-    const projects = await prisma.project.findMany({
-      orderBy: { createdAt: "desc" },
-      include: {
-        _count: {
-          select: {
-            testCases: {
-              where: { deletedAt: null }
+    const session = await getServerSession(authOptions);
+    const scope = await visibleProjectWhere((session?.user as { id?: string } | undefined)?.id);
+    const [projects, releaseEntries, automatedCasesGroup] = await Promise.all([
+      prisma.project.findMany({
+        where: scope,
+        orderBy: { createdAt: "desc" },
+        include: {
+          _count: {
+            select: {
+              testCases: {
+                where: { deletedAt: null }
+              },
+              suites: true,
+              testRuns: true,
+              members: true,
+              milestones: true,
             },
-            suites: true,
-            testRuns: true,
-            members: true,
-            milestones: true,
+          },
+          testRuns: {
+            where: { status: "ACTIVE" },
+            select: { id: true },
           },
         },
-        testRuns: {
-          where: { status: "ACTIVE" },
-          select: { id: true },
-        },
-      },
-    });
-
-    const automatedCasesGroup = await prisma.testCase.groupBy({
-      by: ["projectId"],
-      where: { automationStatus: "AUTOMATED", deletedAt: null },
-      _count: { id: true },
-    });
+      }),
+      releaseRuns({ project: { ...scope, isArchived: false } }),
+      prisma.testCase.groupBy({
+        by: ["projectId"],
+        where: { project: scope, automationStatus: "AUTOMATED", deletedAt: null },
+        _count: { id: true },
+      }),
+    ]);
+    const releasesByProject = new Map(releaseEntries.map((entry) => [entry.run.projectId, entry]));
     const automatedCasesMap = new Map(
       automatedCasesGroup.map((g) => [g.projectId, g._count.id])
     );
@@ -65,6 +75,7 @@ export default async function ProjectsPage({
         const latestStats = runStats(latestRun?.results);
         const testCasesCount = project._count.testCases;
         const automatedCases = automatedCasesMap.get(project.id) ?? 0;
+        const release = releasesByProject.get(project.id);
 
         return {
           id: project.id,
@@ -80,6 +91,9 @@ export default async function ProjectsPage({
           latestRunPassRate: latestStats.judged ? latestStats.passRate : null,
           isArchived: project.isArchived,
           updatedAt: project.updatedAt.toISOString(),
+          release: release ? {
+            ...releaseState(release.counts), href: releaseSummaryHref(release.run), title: release.run.title,
+          } : null,
         };
       }),
     );

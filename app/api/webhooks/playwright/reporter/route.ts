@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireOpenRun } from "@/lib/run-open";
 import { prisma } from "@/lib/prisma";
+import { guardPlaywrightRun } from "@/lib/playwright-run-access";
 
 export async function POST(req: Request) {
   try {
@@ -13,6 +14,8 @@ export async function POST(req: Request) {
         { status: 400 },
       );
     }
+    const denied = await guardPlaywrightRun(req, runId);
+    if (denied) return denied;
 
     // Resolve short ID (e.g., QA-065c) to full UUID
     if (caseId.includes("-") && caseId.split("-")[1].length === 4) {

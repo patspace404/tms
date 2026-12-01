@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { visibleProjectWhere } from "@/lib/project-auth";
 
 export async function GET(req: Request) {
   try {
@@ -11,10 +12,22 @@ export async function GET(req: Request) {
     }
 
     const userId = (session.user as any).id;
+    const scope = await visibleProjectWhere(userId);
+    const access = Object.keys(scope).length ? {
+      OR: [
+        { link: null },
+        { link: { not: { startsWith: "/projects/" } } },
+        ...(await prisma.project.findMany({ where: scope, select: { code: true } })).flatMap(({ code }) => [
+          { link: `/projects/${code}` },
+          { link: { startsWith: `/projects/${code}/` } },
+        ]),
+      ],
+    } : {};
+    const where = { recipientId: userId, ...access };
 
     // Fetch the latest 50 notifications
     const notifications = await prisma.notification.findMany({
-      where: { recipientId: userId },
+      where,
       orderBy: { createdAt: "desc" },
       take: 50,
       include: {
@@ -25,7 +38,7 @@ export async function GET(req: Request) {
     });
 
     const unreadCount = await prisma.notification.count({
-      where: { recipientId: userId, isRead: false },
+      where: { ...where, isRead: false },
     });
 
     return NextResponse.json({ notifications, unreadCount });

@@ -23,6 +23,11 @@ const prismaMock = vi.hoisted(() => ({
 
 const getServerSessionMock = vi.hoisted(() => vi.fn());
 
+vi.mock("@/lib/release-readiness", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/lib/release-readiness")>(),
+  releaseRuns: vi.fn().mockResolvedValue([]),
+}));
+
 vi.mock("@/lib/prisma", () => ({
   prisma: prismaMock
 }));
@@ -50,6 +55,18 @@ vi.mock("@/app/dashboards/DashboardFilters", () => ({
 }));
 
 import GlobalDashboardPage from "@/app/dashboards/page";
+import { releaseState } from "@/lib/release-readiness";
+
+describe("release readiness", () => {
+  it("distinguishes blocking and incomplete checks from a run ready for human review", () => {
+    expect(releaseState({ PASSED: 20, FAILED: 1 }).label).toBe("Needs attention");
+    expect(releaseState({ PASSED: 20, BLOCKED: 1 }).label).toBe("Needs attention");
+    expect(releaseState({ PASSED: 20, IN_PROGRESS: 1 }).label).toBe("Testing in progress");
+    expect(releaseState({ PASSED: 20, SKIPPED: 1 }).label).toBe("Review exceptions");
+    expect(releaseState({ PASSED: 20 }).label).toBe("Ready for review");
+    expect(releaseState({}).label).toBe("No results yet");
+  });
+});
 
 function renderDashboard(searchParams: Record<string, string> = {}) {
   return GlobalDashboardPage({ searchParams: Promise.resolve(searchParams) }).then((element) =>
@@ -241,14 +258,14 @@ describe("GlobalDashboardPage", () => {
     expect(prismaMock.testRunResult.findMany).toHaveBeenNthCalledWith(2, expect.objectContaining({
       where: {
         status: "IN_PROGRESS",
-        testRun: { status: "ACTIVE", project: { isArchived: false, code: "PAY" } },
+        testRun: { status: "ACTIVE", project: { isArchived: false, code: "PAY", id: { in: [] } } },
         testCase: { deletedAt: null },
       },
       distinct: ["caseId"],
     }));
     expect(prismaMock.auditLog.findMany).toHaveBeenCalledWith(expect.objectContaining({
       where: expect.objectContaining({
-        project: { isArchived: false, code: "PAY" },
+        project: { isArchived: false, code: "PAY", id: { in: [] } },
         createdAt: { gte: expect.any(Date), lte: expect.any(Date) },
       }),
     }));

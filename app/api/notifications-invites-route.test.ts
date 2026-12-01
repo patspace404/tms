@@ -12,7 +12,8 @@ vi.mock("@/lib/prisma", () => ({
     notification: { findMany: vi.fn(), count: vi.fn(), updateMany: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
     invitation: { findUnique: vi.fn(), update: vi.fn() },
     workspaceRole: { findFirst: vi.fn() },
-    user: { create: vi.fn() },
+    user: { create: vi.fn(), findUnique: vi.fn() },
+    project: { findMany: vi.fn() },
   },
 }));
 vi.mock("next-auth", () => ({ getServerSession: vi.fn() }));
@@ -39,6 +40,7 @@ describe("notifications and invitation auth routes", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     mockedSession.mockResolvedValue({ user: { id: "user-1", email: "u@example.com" } });
+    vi.mocked(prisma.user.findUnique).mockResolvedValue({ role: "ADMIN", isActive: true } as never);
     notificationFindMany.mockResolvedValue([{ id: "n1" }]);
     notificationCount.mockResolvedValue(3);
     notificationUpdateMany.mockResolvedValue({});
@@ -74,6 +76,16 @@ describe("notifications and invitation auth routes", () => {
     expect(all.status).toBe(200);
     expect(notificationUpdateMany).toHaveBeenNthCalledWith(1, { where: { id: "n1", recipientId: "user-1" }, data: { isRead: true } });
     expect(notificationUpdateMany).toHaveBeenNthCalledWith(2, { where: { recipientId: "user-1", isRead: false }, data: { isRead: true } });
+  });
+
+  it("filters project links through current visibility before counting notifications", async () => {
+    vi.mocked(prisma.user.findUnique).mockResolvedValue({ role: "USER", isActive: true } as never);
+    vi.mocked(prisma.project.findMany).mockResolvedValue([{ code: "PUBLIC" }] as never);
+    expect((await getNotifications(new Request("http://qmaster.test/api/notifications"))).status).toBe(200);
+    expect(notificationCount).toHaveBeenCalledWith({ where: {
+      recipientId: "user-1", isRead: false,
+      OR: [{ link: null }, { link: { not: { startsWith: "/projects/" } } }, { link: "/projects/PUBLIC" }, { link: { startsWith: "/projects/PUBLIC/" } }],
+    } });
   });
 
   it("does not allow reading another user's notification", async () => {

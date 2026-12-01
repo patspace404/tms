@@ -19,6 +19,7 @@ import path from "node:path";
  */
 const BASE = process.env.QMASTER_BASE_URL || "http://localhost:3000";
 const RUN_ID = process.env.QMASTER_RUN_ID;
+const API_TOKEN = process.env.QMASTER_API_TOKEN;
 
 type CaseMap = Record<string, { qmasterId: string; shortId: string; title: string }>;
 
@@ -58,7 +59,7 @@ class QMasterReporter implements Reporter {
     this.posts.push(
       fetch(`${BASE}/api/webhooks/playwright/reporter`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", ...(API_TOKEN ? { Token: API_TOKEN } : {}) },
         body: JSON.stringify({ runId: RUN_ID, caseId, status, logs }),
       })
         .then(async (res) => {

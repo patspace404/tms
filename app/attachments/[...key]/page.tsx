@@ -6,19 +6,10 @@ import { AttachmentPlayer } from "@/components/attachments/AttachmentPlayer";
 import { isVideoUrl } from "@/lib/attachment-kind";
 import { BrandTile } from "@/components/ui/BrandMark";
 
-/**
- * A page whose whole job is to play one attachment.
- *
- * It exists because an exported PDF is read outside the app, often by someone
- * who will never log in, and a link to a `.mov` downloads instead of playing.
- * See `watchUrlFor` in lib/attachment-kind.ts.
- *
- * It is deliberately public, exactly as public as the bytes it points at:
- * `/api/uploads/[...filename]` has no auth either, and the shared report that
- * carries these links does not require a session. Anyone who can guess the
- * UUID in the key could already fetch the file directly; this page adds a
- * player, not access.
- */
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/auth";
+import { canReadEvidence } from "@/lib/project-evidence";
+
 export default async function AttachmentPage(
   props: PageProps<"/attachments/[...key]">,
 ) {
@@ -31,6 +22,8 @@ export default async function AttachmentPage(
 
   const src = `/api/uploads/${path}`;
   if (!isVideoUrl(src)) notFound();
+  const session = await getServerSession(authOptions);
+  if (!await canReadEvidence(src, (session?.user as { id?: string } | undefined)?.id)) notFound();
 
   const name =
     decodeURIComponent(path.split("/").pop() || "") || "Recording";

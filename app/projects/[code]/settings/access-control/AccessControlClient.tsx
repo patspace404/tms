@@ -239,33 +239,33 @@ export function AccessControlClient({
           <div className="text-[14px] font-semibold text-text-main mb-[12px]">Project privacy</div>
           
           <div className="flex flex-col gap-[10px]">
-            <div 
-              className={`flex items-center gap-[14px] p-[16px] rounded-[11px] border cursor-pointer transition-colors ${accessType === 'PUBLIC' ? 'border-primary bg-primary-soft/10' : 'border-border hover:bg-surface-hover'}`}
+            <button type="button" aria-pressed={accessType === "PUBLIC"}
+              className={`flex w-full items-center gap-[14px] p-[16px] text-left rounded-[11px] border cursor-pointer transition-colors ${accessType === 'PUBLIC' ? 'border-primary bg-primary-soft/10' : 'border-border hover:bg-surface-hover'}`}
               onClick={() => saveAccessType("PUBLIC")}
             >
-              <div className="w-[40px] h-[40px] rounded-[9px] bg-surface-2 flex items-center justify-center shrink-0">
+              <span className="w-[40px] h-[40px] rounded-[9px] bg-surface-2 flex items-center justify-center shrink-0">
                 <Globe size={20} className={accessType === 'PUBLIC' ? 'text-primary-text' : 'text-text-muted'} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-[14px] font-semibold text-text-main mb-[2px]">Public</div>
-                <div className="text-[12.5px] text-text-muted">Visible to all members of the workspace</div>
-              </div>
-              <div className={`w-[22px] h-[22px] rounded-full border-[6px] transition-colors ${accessType === 'PUBLIC' ? 'border-primary bg-surface' : 'border-surface-2 bg-surface-2'}`} />
-            </div>
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-[14px] font-semibold text-text-main mb-[2px]">Public</span>
+                <span className="block text-[12.5px] text-text-muted">Visible to all members of the workspace</span>
+              </span>
+              <span aria-hidden="true" className={`w-[22px] h-[22px] rounded-full border-[6px] transition-colors ${accessType === 'PUBLIC' ? 'border-primary bg-surface' : 'border-surface-2 bg-surface-2'}`} />
+            </button>
 
-            <div 
-              className={`flex items-center gap-[14px] p-[16px] rounded-[11px] border cursor-pointer transition-colors ${accessType === 'PRIVATE' ? 'border-primary bg-primary-soft/10' : 'border-border hover:bg-surface-hover'}`}
+            <button type="button" aria-pressed={accessType === "PRIVATE"}
+              className={`flex w-full items-center gap-[14px] p-[16px] text-left rounded-[11px] border cursor-pointer transition-colors ${accessType === 'PRIVATE' ? 'border-primary bg-primary-soft/10' : 'border-border hover:bg-surface-hover'}`}
               onClick={() => saveAccessType("PRIVATE")}
             >
-              <div className="w-[40px] h-[40px] rounded-[9px] bg-surface-2 flex items-center justify-center shrink-0">
+              <span className="w-[40px] h-[40px] rounded-[9px] bg-surface-2 flex items-center justify-center shrink-0">
                 <Lock size={20} className={accessType === 'PRIVATE' ? 'text-primary-text' : 'text-text-muted'} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-[14px] font-semibold text-text-main mb-[2px]">Private</div>
-                <div className="text-[12.5px] text-text-muted">Only visible to explicitly assigned users and groups</div>
-              </div>
-              <div className={`w-[22px] h-[22px] rounded-full border-[6px] transition-colors ${accessType === 'PRIVATE' ? 'border-primary bg-surface' : 'border-surface-2 bg-surface-2'}`} />
-            </div>
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-[14px] font-semibold text-text-main mb-[2px]">Private</span>
+                <span className="block text-[12.5px] text-text-muted">Visible to assigned members, assigned groups, and workspace project administrators. Existing public run links are turned off.</span>
+              </span>
+              <span aria-hidden="true" className={`w-[22px] h-[22px] rounded-full border-[6px] transition-colors ${accessType === 'PRIVATE' ? 'border-primary bg-surface' : 'border-surface-2 bg-surface-2'}`} />
+            </button>
           </div>
         </div>
       </div>

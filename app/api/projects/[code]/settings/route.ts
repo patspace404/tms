@@ -44,7 +44,10 @@ export async function PATCH(
 
     const project = await prisma.project.update({
       where: { code },
-      data: { ...(accessType ? { accessType } : {}) },
+      data: {
+        ...(accessType ? { accessType } : {}),
+        ...(accessType === "PRIVATE" ? { testRuns: { updateMany: { where: { isPublic: true }, data: { isPublic: false } } } } : {}),
+      },
     });
 
     return NextResponse.json({

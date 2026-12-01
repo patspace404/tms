@@ -8,6 +8,9 @@ import { initialsOf } from "@/lib/initials";
 import { prisma } from "@/lib/prisma";
 import { runStats } from "@/lib/run-stats";
 import { ProjectDashboardFilters } from "./ProjectDashboardFilters";
+import { ProjectReleaseReadiness } from "@/components/dashboards/ReleaseReadiness";
+import { releaseDetails, releaseRuns } from "@/lib/release-readiness";
+import { getProjectRole } from "@/lib/project-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +35,7 @@ export default async function ProjectDashboardPage({
 }) {
   const [{ code }, filters, session] = await Promise.all([params, searchParams, getServerSession(authOptions)]);
   const userId = (session?.user as { id?: string } | undefined)?.id;
+  if (!userId || !await getProjectRole(code, userId)) notFound();
   const requestedDays = Number(filters.timeframe);
   const timeframeDays = [7, 14, 30, 60, 90].includes(requestedDays) ? requestedDays : 30;
   const now = new Date();
@@ -64,7 +68,7 @@ export default async function ProjectDashboardPage({
     projectId: projectMeta.id,
     ...openIssueStatusFilter,
   };
-  const [catalog, recentRuns, activeRuns, periodRuns, periodResults, defectItems, defectCount, milestones, pending] = await Promise.all([
+  const [catalog, recentRuns, activeRuns, periodRuns, periodResults, defectItems, defectCount, milestones, pending, releaseEntries] = await Promise.all([
     prisma.testCase.groupBy({
       by: ["automationStatus", "priority"],
       where: { projectId: projectMeta.id, deletedAt: null },
@@ -120,7 +124,10 @@ export default async function ProjectDashboardPage({
           select: { testRun: { select: { id: true, title: true } } },
         })
       : Promise.resolve([]),
+    releaseRuns(runScope),
   ]);
+  const release = releaseEntries[0];
+  const releaseDetail = release ? await releaseDetails(release.run.id) : null;
 
   const totalCases = catalog.reduce((sum, group) => sum + group._count._all, 0);
   const automated = catalog.reduce((sum, group) => sum + (group.automationStatus === "AUTOMATED" ? group._count._all : 0), 0);
@@ -246,6 +253,15 @@ export default async function ProjectDashboardPage({
       </header>
 
       <div className="qm-content">
+        {release && releaseDetail ? (
+          <ProjectReleaseReadiness run={release.run} counts={releaseDetail.counts} tasks={releaseDetail.tasks} />
+        ) : (
+          <section className="qm-card mb-4 p-4">
+            <h2 className="font-semibold">Release readiness</h2>
+            <p className="mt-1 text-[13px] text-text-muted">No active or completed run matches this milestone and environment.</p>
+            <Link className="mt-2 inline-block text-[13px] font-semibold text-primary-text hover:underline" href={`/projects/${code}/runs`}>View test runs</Link>
+          </section>
+        )}
         <section className="mb-[14px] grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Project metrics">
           {[
             { label: "Pass rate", value: judged ? pct(passed / judged * 100) : "—", note: `${nf.format(judged)} judged results · last ${timeframeDays} days`, Icon: CheckCircle2, tone: "bg-success-soft text-success-foreground" },
