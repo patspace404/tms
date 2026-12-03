@@ -596,6 +596,12 @@ export function PdfReportTemplate({
           <table
             style={{
               width: "100%",
+              // Without this the browser sizes columns from their content, and
+              // a screenshot is 720px of intrinsic width: the evidence column
+              // grew to 49% of the page and squeezed Test Step and Expected
+              // Result down to 15% each, about two Thai characters a line. The
+              // declared widths below are only honoured under a fixed layout.
+              tableLayout: "fixed",
               textAlign: "left",
               borderCollapse: "collapse",
               border: "1px solid #e2e8f0",
@@ -961,6 +967,9 @@ export function PdfReportTemplate({
                         <table
                           style={{
                             width: "100%",
+                            // The step columns live in here, so this is the
+                            // table the screenshot was actually distorting.
+                            tableLayout: "fixed",
                             borderCollapse: "collapse",
                             height: "100%",
                           }}

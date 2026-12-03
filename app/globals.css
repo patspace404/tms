@@ -588,6 +588,16 @@ option {
   }
 }
 
+/* The report table is laid out with fixed column widths, so a long unbroken
+   string — an evidence filename, a pasted URL — has nowhere to wrap and would
+   run past its column into the next one. Applies on screen and in print, and
+   to both places the template renders: the report page and the run screen's
+   print portal. */
+#qm-print-root :is(td, th),
+.qm-print-surface :is(td, th) {
+  overflow-wrap: anywhere;
+}
+
 @media screen {
   .qm-print-surface .report-header {
     background-color: #141a30 !important;
