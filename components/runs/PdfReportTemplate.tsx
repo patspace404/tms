@@ -971,7 +971,19 @@ export function PdfReportTemplate({
                             // table the screenshot was actually distorting.
                             tableLayout: "fixed",
                             borderCollapse: "collapse",
-                            height: "100%",
+                            // No height here. It used to say 100%, which did
+                            // nothing on screen — the cell has no definite
+                            // height for the percentage to resolve against, and
+                            // all 61 step tables of a real run measure the same
+                            // with it and without it. In print it was not
+                            // harmless: once this table had a resolved height
+                            // and its row was split across a page, the rows
+                            // were fitted to that height and the last one —
+                            // Global Notes & Evidence — got less room than its
+                            // text needed, so the comment was painted straight
+                            // over the step rows. Measured over seven page
+                            // heights on that run: 280 overlapping words with
+                            // it, none without.
                           }}
                         >
                           <tbody>
