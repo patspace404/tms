@@ -585,6 +585,15 @@ option {
     border: none !important;
     border-radius: 0 !important;
     max-width: none !important;
+
+    /* The card clips its rounded corners with overflow-hidden. On paper that
+       clip is applied to a box one page tall, so everything past the first
+       break is thrown away: the same 61-case run printed 28 pages here against
+       38 from the run screen, silently dropping 17 cases and 62 screenshots.
+       The corners are already squared off above, so there is nothing left to
+       clip. !important to match the four rules above it and to beat the
+       overflow-hidden utility whatever order the layers end up in. */
+    overflow: visible !important;
   }
 }
 
